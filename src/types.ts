@@ -67,6 +67,7 @@ export interface AnalogClockElements {
 export interface ClockDOMElements {
   column: HTMLElement | null;
   container: HTMLElement | null;
+  emotionPickerSlot?: HTMLElement | null;
   card: HTMLElement | null;
   analogContainer: HTMLElement | null;
   analogClock: AnalogClockElements | null;

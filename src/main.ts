@@ -7,12 +7,17 @@ import {
 import {
   isMuted,
   playClockChime,
-  playEmotionSound,
-  playSleepSound,
   playToggleSound,
   toggleMuted,
 } from './audio';
-import { cycleEmotion, loadAvatars, setEmotion } from './avatars';
+import {
+  getCurrentEmotion,
+  handleAvatarInteraction,
+  loadAvatars,
+  renderEmotionPicker,
+  setEmotion,
+  syncEmotionPickerState,
+} from './avatars';
 import { CONFIG } from './config';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
 import { formatSpokenTimeEs, speakClockStatus, stopSpeaking } from './speech';
@@ -27,6 +32,7 @@ function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
   return {
     column: document.getElementById(`col-${prefix}`),
     container: document.querySelector<HTMLElement>(`#col-${prefix} .avatar-container`),
+    emotionPickerSlot: document.getElementById(`emotions-${prefix}`),
     card: document.getElementById(`card-${prefix}`),
     analogContainer,
     analogClock: analogContainer ? renderAnalogClockFace(analogContainer, prefix) : null,
@@ -141,16 +147,30 @@ function setupInteractions(
   const prefixes: ClockPrefix[] = ['co', 'es'];
 
   for (const prefix of prefixes) {
-    const { column, container, card } = clocks[prefix];
+    const { column, container, emotionPickerSlot, card } = clocks[prefix];
+
+    if (emotionPickerSlot) {
+      renderEmotionPicker(
+        emotionPickerSlot,
+        prefix,
+        getCurrentEmotion(container ?? column),
+        (selectedEmotion) => {
+          handleAvatarInteraction(clocks, prefix, selectedEmotion);
+        },
+      );
+    }
 
     if (container) {
       container.addEventListener('click', (e) => {
         e.stopPropagation();
-        const nextEmotion = cycleEmotion(clocks, prefix);
-        if (column?.classList.contains('asleep')) {
-          playSleepSound();
-        } else {
-          playEmotionSound(nextEmotion);
+        handleAvatarInteraction(clocks, prefix);
+      });
+
+      container.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          handleAvatarInteraction(clocks, prefix);
         }
       });
     }
@@ -201,11 +221,20 @@ function updateClockUI(
       clock.column.classList.remove('asleep');
       clock.card.classList.add('theme-day');
       clock.card.classList.remove('theme-night');
+      clock.container?.classList.remove('sleep-nuzzle');
     } else {
       clock.column.classList.add('asleep');
       clock.column.classList.remove('awake');
       clock.card.classList.add('theme-night');
       clock.card.classList.remove('theme-day');
+    }
+
+    if (!clock.container?.classList.contains('sleep-nuzzle')) {
+      syncEmotionPickerState(
+        clock.column,
+        getCurrentEmotion(clock.container ?? clock.column),
+        !display.isAwake,
+      );
     }
   }
 
