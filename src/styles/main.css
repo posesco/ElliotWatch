@@ -430,6 +430,38 @@ h1 {
     margin-top: 10px;
 }
 
+.activity-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    transition: all 0.4s ease;
+}
+
+.activity-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.activity-text {
+    letter-spacing: 0.5px;
+}
+
+.asleep .activity-badge {
+    background: rgba(15, 23, 42, 0.75);
+    border-color: rgba(0, 210, 255, 0.25);
+    color: rgba(226, 232, 240, 0.85);
+}
+
 @media (max-width: 750px) {
     h1 { font-size: 1.8rem; }
     .clocks-container { gap: 30px; }

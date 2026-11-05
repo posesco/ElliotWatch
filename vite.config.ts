@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['assets/elliot.svg', 'assets/papa.svg', 'assets/favicon.svg'],
+      includeAssets: ['assets/elliot.svg', 'assets/papa.svg', 'assets/favicon.svg', 'schedule.json'],
       manifest: {
         name: '🚀 Aventuras espaciales de Elliot',
         short_name: 'ElliotWatch',

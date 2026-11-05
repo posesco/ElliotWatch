@@ -1,9 +1,10 @@
 import './styles/main.css';
 import { cycleEmotion, loadAvatars, setEmotion } from './avatars';
 import { CONFIG } from './config';
+import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
 import { createStars } from './stars';
 import { formatClockDisplay, getTimeByZone } from './time';
-import type { ClockDOMElements, ClockPrefix } from './types';
+import type { ClockDOMElements, ClockPrefix, ScheduleConfig } from './types';
 
 function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
   return {
@@ -15,6 +16,9 @@ function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
     ampm: document.getElementById(`ampm-${prefix}`),
     icon: document.getElementById(`icon-${prefix}`),
     date: document.getElementById(`date-${prefix}`),
+    activityBadge: document.getElementById(`activity-${prefix}`),
+    activityIcon: document.getElementById(`activity-icon-${prefix}`),
+    activityText: document.getElementById(`activity-text-${prefix}`),
   };
 }
 
@@ -44,10 +48,21 @@ function setupInteractions(clocks: Record<ClockPrefix, ClockDOMElements>): void 
   }
 }
 
-function updateClockUI(clocks: Record<ClockPrefix, ClockDOMElements>, prefix: ClockPrefix): void {
+function updateTextIfChanged(element: HTMLElement | null, value: string): void {
+  if (element && element.textContent !== value) {
+    element.textContent = value;
+  }
+}
+
+function updateClockUI(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  schedule: ScheduleConfig,
+  prefix: ClockPrefix,
+): void {
   const timezone = CONFIG.timezones[prefix];
   const zoned = getTimeByZone(timezone);
-  const display = formatClockDisplay(zoned);
+  const activity = getCurrentActivity(schedule, prefix, zoned);
+  const display = formatClockDisplay(zoned, activity.isAsleep);
   const clock = clocks[prefix];
 
   if (clock.column && clock.card) {
@@ -64,11 +79,13 @@ function updateClockUI(clocks: Record<ClockPrefix, ClockDOMElements>, prefix: Cl
     }
   }
 
-  if (clock.time) clock.time.textContent = `${display.hours}:${display.minutes}`;
-  if (clock.secondsText) clock.secondsText.textContent = display.seconds;
-  if (clock.ampm) clock.ampm.textContent = display.ampm;
-  if (clock.icon) clock.icon.textContent = display.icon;
-  if (clock.date) clock.date.textContent = display.formattedDate;
+  updateTextIfChanged(clock.time, `${display.hours}:${display.minutes}`);
+  updateTextIfChanged(clock.secondsText, display.seconds);
+  updateTextIfChanged(clock.ampm, display.ampm);
+  updateTextIfChanged(clock.icon, display.icon);
+  updateTextIfChanged(clock.date, display.formattedDate);
+  updateTextIfChanged(clock.activityIcon, activity.icon);
+  updateTextIfChanged(clock.activityText, activity.label);
 }
 
 async function init(): Promise<void> {
@@ -78,16 +95,20 @@ async function init(): Promise<void> {
     es: getClockDOMElements('es'),
   };
 
+  let schedule: ScheduleConfig = DEFAULT_SCHEDULE;
+
   setEmotion(clocks, 'co', 'feliz');
   setEmotion(clocks, 'es', 'feliz');
 
   createStars(starsContainer, CONFIG.starsCount);
-  await loadAvatars(clocks);
+  const [, loadedSchedule] = await Promise.all([loadAvatars(clocks), loadSchedule()]);
+  schedule = loadedSchedule;
+
   setupInteractions(clocks);
 
   const tick = (): void => {
-    updateClockUI(clocks, 'co');
-    updateClockUI(clocks, 'es');
+    updateClockUI(clocks, schedule, 'co');
+    updateClockUI(clocks, schedule, 'es');
     requestAnimationFrame(tick);
   };
 

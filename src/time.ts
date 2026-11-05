@@ -1,11 +1,22 @@
 import type { FormattedClockDisplay, ZonedTime } from './types';
 
+const WEEKDAY_MAP: Readonly<Record<string, number>> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
 /**
  * Obtiene el tiempo detallado por zona horaria para un instante dado.
  */
 export function getTimeByZone(timezone: string, now: Date = new Date()): ZonedTime {
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
+    weekday: 'short',
     hour: 'numeric',
     hourCycle: 'h23',
     minute: '2-digit',
@@ -18,8 +29,10 @@ export function getTimeByZone(timezone: string, now: Date = new Date()): ZonedTi
   let m = 0;
   let s = 0;
   let ms = 0;
+  let dayOfWeek = 0;
 
   for (const part of parts) {
+    if (part.type === 'weekday') dayOfWeek = WEEKDAY_MAP[part.value] ?? 0;
     if (part.type === 'hour') h = parseInt(part.value, 10) % 24;
     if (part.type === 'minute') m = parseInt(part.value, 10);
     if (part.type === 'second') s = parseInt(part.value, 10);
@@ -31,6 +44,7 @@ export function getTimeByZone(timezone: string, now: Date = new Date()): ZonedTi
     minutes: m,
     seconds: s,
     ms,
+    dayOfWeek,
     date: now,
     timezone,
   };
@@ -39,12 +53,16 @@ export function getTimeByZone(timezone: string, now: Date = new Date()): ZonedTi
 /**
  * Formatea los datos de un reloj (12h, AM/PM, estado despierto/dormido, icono solar/lunar y fecha en español).
  */
-export function formatClockDisplay(zoned: ZonedTime): FormattedClockDisplay {
+export function formatClockDisplay(
+  zoned: ZonedTime,
+  isAsleepOverride?: boolean,
+): FormattedClockDisplay {
   const { hours24, minutes, seconds, date, timezone } = zoned;
 
   const ampm: 'AM' | 'PM' = hours24 >= 12 ? 'PM' : 'AM';
   const hours12 = hours24 % 12 || 12;
-  const isAwake = hours24 >= 6 && hours24 < 21;
+  const isAwake =
+    isAsleepOverride !== undefined ? !isAsleepOverride : hours24 >= 6 && hours24 < 21;
   const isSolar = hours24 >= 6 && hours24 < 18;
   const icon: '☀️' | '🌙' = isSolar ? '☀️' : '🌙';
 

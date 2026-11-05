@@ -2,11 +2,33 @@ export type ClockPrefix = 'co' | 'es';
 
 export type Emotion = 'feliz' | 'triste' | 'ira' | 'miedo' | 'asco' | 'sorpresa';
 
+export type DayFilter = 'all' | 'weekdays' | 'weekend';
+
+export interface ActivitySlot {
+  start: string;
+  end: string;
+  days: DayFilter;
+  icon: string;
+  label: string;
+  speechText: string;
+  isAsleep: boolean;
+}
+
+export type ScheduleConfig = Record<ClockPrefix, ActivitySlot[]>;
+
+export interface ResolvedActivity {
+  icon: string;
+  label: string;
+  speechText: string;
+  isAsleep: boolean;
+}
+
 export interface ZonedTime {
   hours24: number;
   minutes: number;
   seconds: number;
   ms: number;
+  dayOfWeek: number;
   date: Date;
   timezone: string;
 }
@@ -38,4 +60,7 @@ export interface ClockDOMElements {
   ampm: HTMLElement | null;
   icon: HTMLElement | null;
   date: HTMLElement | null;
+  activityBadge: HTMLElement | null;
+  activityIcon: HTMLElement | null;
+  activityText: HTMLElement | null;
 }

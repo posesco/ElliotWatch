@@ -1,0 +1,141 @@
+{
+  "es": [
+    {
+      "start": "21:00",
+      "end": "07:00",
+      "days": "all",
+      "icon": "😴",
+      "label": "Durmiendo",
+      "speechText": "Papá está durmiendo",
+      "isAsleep": true
+    },
+    {
+      "start": "07:00",
+      "end": "08:00",
+      "days": "all",
+      "icon": "☕",
+      "label": "Desayunando",
+      "speechText": "Papá se está despertando y desayunando",
+      "isAsleep": false
+    },
+    {
+      "start": "08:00",
+      "end": "13:00",
+      "days": "weekdays",
+      "icon": "💻",
+      "label": "Trabajando",
+      "speechText": "Papá está trabajando",
+      "isAsleep": false
+    },
+    {
+      "start": "08:00",
+      "end": "13:00",
+      "days": "weekend",
+      "icon": "🚀",
+      "label": "De paseo y jugando",
+      "speechText": "Papá está en su tiempo libre",
+      "isAsleep": false
+    },
+    {
+      "start": "13:00",
+      "end": "14:00",
+      "days": "all",
+      "icon": "🍽️",
+      "label": "Comiendo",
+      "speechText": "Papá está comiendo",
+      "isAsleep": false
+    },
+    {
+      "start": "14:00",
+      "end": "17:00",
+      "days": "weekdays",
+      "icon": "💻",
+      "label": "Trabajando",
+      "speechText": "Papá está trabajando",
+      "isAsleep": false
+    },
+    {
+      "start": "14:00",
+      "end": "17:00",
+      "days": "weekend",
+      "icon": "🎮",
+      "label": "Tiempo libre",
+      "speechText": "Papá está descansando y jugando",
+      "isAsleep": false
+    },
+    {
+      "start": "17:00",
+      "end": "21:00",
+      "days": "all",
+      "icon": "🌟",
+      "label": "Tiempo libre",
+      "speechText": "Papá está descansando y libre",
+      "isAsleep": false
+    }
+  ],
+  "co": [
+    {
+      "start": "21:00",
+      "end": "06:00",
+      "days": "all",
+      "icon": "😴",
+      "label": "Durmiendo",
+      "speechText": "Elliot está durmiendo",
+      "isAsleep": true
+    },
+    {
+      "start": "06:00",
+      "end": "07:00",
+      "days": "all",
+      "icon": "🥣",
+      "label": "Desayunando",
+      "speechText": "Elliot se está despertando y desayunando",
+      "isAsleep": false
+    },
+    {
+      "start": "07:00",
+      "end": "13:00",
+      "days": "weekdays",
+      "icon": "📚",
+      "label": "En el cole estudiando",
+      "speechText": "Elliot está estudiando en el colegio",
+      "isAsleep": false
+    },
+    {
+      "start": "07:00",
+      "end": "13:00",
+      "days": "weekend",
+      "icon": "🚀",
+      "label": "Jugando",
+      "speechText": "Elliot está jugando",
+      "isAsleep": false
+    },
+    {
+      "start": "13:00",
+      "end": "14:00",
+      "days": "all",
+      "icon": "🍽️",
+      "label": "Almorzando",
+      "speechText": "Elliot está almorzando",
+      "isAsleep": false
+    },
+    {
+      "start": "14:00",
+      "end": "21:00",
+      "days": "weekdays",
+      "icon": "🎨",
+      "label": "Jugando y haciendo tareas",
+      "speechText": "Elliot está jugando y haciendo sus tareas del cole",
+      "isAsleep": false
+    },
+    {
+      "start": "14:00",
+      "end": "21:00",
+      "days": "weekend",
+      "icon": "🎮",
+      "label": "Jugando y explorando",
+      "speechText": "Elliot está jugando",
+      "isAsleep": false
+    }
+  ]
+}
