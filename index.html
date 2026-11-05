@@ -6,21 +6,14 @@
     <title>🚀 Aventuras espaciales de Elliot</title>
     <meta name="description" content="Reloj espacial interactivo para conectar los mundos de Elliot y su Papá.">
     <meta name="theme-color" content="#00d2ff">
-    
-    <!-- PWA & Security -->
-    <link rel="manifest" href="manifest.json">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline';">
 
     <!-- Favicon -->
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-    
-    <!-- Styles -->
-    <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
@@ -34,7 +27,7 @@
     <main class="clocks-container">
 
         <!-- Colombia - Elliot -->
-        <article class="clock-column" id="col-co" aria-label="Reloj de Elliot en Colombia">
+        <article class="clock-column emotion-feliz" id="col-co" aria-label="Reloj de Elliot en Colombia">
             <div class="avatar-container emotion-feliz" aria-hidden="true">
                 <!-- SVG inyectado por JS -->
             </div>
@@ -58,7 +51,7 @@
         </article>
 
         <!-- España - Papá -->
-        <article class="clock-column" id="col-es" aria-label="Reloj de Papá en España">
+        <article class="clock-column emotion-feliz" id="col-es" aria-label="Reloj de Papá en España">
             <div class="avatar-container emotion-feliz" aria-hidden="true">
                 <!-- SVG inyectado por JS -->
             </div>
@@ -90,6 +83,6 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="js/main.js" defer></script>
+    <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
