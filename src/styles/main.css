@@ -63,6 +63,101 @@ body {
     height: 100%;
     z-index: -1;
     pointer-events: none;
+    overflow: hidden;
+    transform: translate3d(
+        calc(var(--parallax-x, 0) * -10px),
+        calc(var(--parallax-y, 0) * -10px),
+        0
+    );
+    transition: transform 0.25s ease-out;
+}
+
+.space-backdrop-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.nebula-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.nebula-orb-cyan {
+    width: 420px;
+    height: 420px;
+    top: -90px;
+    left: -80px;
+    background: radial-gradient(circle, rgba(0, 210, 255, 0.55) 0%, rgba(0, 210, 255, 0) 70%);
+}
+
+.nebula-orb-purple {
+    width: 480px;
+    height: 480px;
+    bottom: -120px;
+    right: -90px;
+    background: radial-gradient(circle, rgba(123, 47, 247, 0.55) 0%, rgba(123, 47, 247, 0) 70%);
+}
+
+.nebula-orb-gold {
+    width: 340px;
+    height: 340px;
+    top: 38%;
+    left: 42%;
+    background: radial-gradient(circle, rgba(255, 183, 3, 0.24) 0%, rgba(255, 183, 3, 0) 70%);
+}
+
+.space-planet {
+    position: absolute;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 25px rgba(0, 0, 0, 0.55));
+}
+
+.planet-saturn {
+    top: 8%;
+    right: 5%;
+    width: 165px;
+    height: 110px;
+    transform: translate3d(
+        calc(var(--parallax-x, 0) * -28px),
+        calc(var(--parallax-y, 0) * -28px),
+        0
+    );
+    animation: planet-drift-saturn 14s infinite ease-in-out;
+}
+
+.planet-neptune {
+    bottom: 9%;
+    left: 4%;
+    width: 115px;
+    height: 115px;
+    transform: translate3d(
+        calc(var(--parallax-x, 0) * 18px),
+        calc(var(--parallax-y, 0) * 18px),
+        0
+    );
+    animation: planet-drift-neptune 18s infinite ease-in-out;
+}
+
+.planet-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+@keyframes planet-drift-saturn {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -12px; }
+}
+
+@keyframes planet-drift-neptune {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: 10px; }
 }
 
 .star {
@@ -154,12 +249,192 @@ h1 {
 
 .clocks-container {
     display: flex;
-    gap: 80px;
+    gap: 32px;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    padding: 40px 20px;
+    padding: 20px 16px;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1320px;
+    box-sizing: border-box;
+}
+
+/* Puente Espacial Interplanetario (Colombia <-> España) */
+.space-bridge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    flex: 0 0 auto;
+}
+
+.bridge-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 30px;
+    background: rgba(15, 20, 48, 0.78);
+    border: 2px solid rgba(0, 210, 255, 0.35);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 210, 255, 0.16);
+    backdrop-filter: blur(14px);
+    width: 248px;
+    box-sizing: border-box;
+    text-align: center;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.space-bridge.is-boosting .bridge-card {
+    border-color: var(--astro-yellow);
+    box-shadow: 0 0 32px rgba(255, 183, 3, 0.55), 0 12px 32px rgba(0, 0, 0, 0.5);
+    transform: translateY(-3px) scale(1.02);
+}
+
+.bridge-endpoints {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.bridge-endpoint {
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
+}
+
+.bridge-diff-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.3), rgba(123, 47, 247, 0.45));
+    border: 1px solid var(--neon-blue);
+    color: #ffda79;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.35);
+}
+
+.bridge-stage {
+    width: 100%;
+    cursor: pointer;
+    position: relative;
+}
+
+.bridge-trajectory-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+}
+
+.bridge-arc-path {
+    animation: bridge-dash-flow 10s linear infinite;
+}
+
+.bridge-waypoint-star {
+    animation: twinkle 2.4s infinite ease-in-out;
+}
+
+.bridge-rocket-inner {
+    animation: rocket-cruise 5.5s infinite ease-in-out;
+    transform-origin: center;
+}
+
+.bridge-rocket.rocket-boost .bridge-rocket-inner {
+    animation: rocket-boost-flight 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rocket-flame {
+    animation: rocket-flame-flicker 0.3s infinite alternate;
+    transform-origin: -20px 0;
+}
+
+.bridge-diff-label {
+    font-size: 0.88rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: var(--neon-blue);
+    letter-spacing: 0.3px;
+}
+
+.rocket-boost-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 183, 3, 0.65);
+    background: linear-gradient(135deg, rgba(230, 57, 70, 0.85), rgba(255, 183, 3, 0.85));
+    color: #fff;
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(230, 57, 70, 0.4);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.rocket-boost-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 6px 20px rgba(255, 183, 3, 0.6);
+    filter: brightness(1.08);
+}
+
+.rocket-boost-btn:focus-visible {
+    outline: 3px solid var(--neon-blue);
+    outline-offset: 3px;
+}
+
+.rocket-trail-toast {
+    font-size: 0.78rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    min-height: 1.2em;
+}
+
+.space-bridge.is-boosting .rocket-trail-toast {
+    color: #ffda79;
+    text-shadow: 0 0 8px rgba(255, 183, 3, 0.6);
+}
+
+@keyframes bridge-dash-flow {
+    0% { stroke-dashoffset: 48; }
+    100% { stroke-dashoffset: 0; }
+}
+
+@keyframes rocket-cruise {
+    0%, 100% {
+        transform: translate(-38px, 14px) rotate(-18deg) scale(0.92);
+    }
+    50% {
+        transform: translate(38px, 14px) rotate(18deg) scale(0.92);
+    }
+}
+
+@keyframes rocket-boost-flight {
+    0% {
+        transform: translate(-74px, 34px) rotate(-28deg) scale(0.85);
+    }
+    45% {
+        transform: translate(0px, -10px) rotate(0deg) scale(1.22);
+    }
+    100% {
+        transform: translate(74px, 34px) rotate(28deg) scale(0.95);
+    }
+}
+
+@keyframes rocket-flame-flicker {
+    0% { transform: scaleX(0.85); opacity: 0.8; }
+    100% { transform: scaleX(1.25); opacity: 1; }
 }
 
 .clock-column {
@@ -853,12 +1128,121 @@ h1 {
     opacity: 0.5;
 }
 
+/* Tablet horizontal y escritorio: ambas columnas + puente espacial en fila sin scroll excesivo */
+@media (min-width: 900px) {
+    .clocks-container {
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        padding: 16px 12px;
+    }
+
+    .clock-card {
+        min-width: 310px;
+        padding: 28px 26px;
+    }
+}
+
+@media (min-width: 900px) and (max-height: 850px) {
+    body {
+        padding: 12px 16px;
+    }
+
+    h1 {
+        font-size: 1.9rem;
+        margin-bottom: 4px;
+    }
+
+    .subtitle {
+        font-size: 1.35rem;
+        margin-bottom: 10px;
+    }
+
+    .header-controls {
+        margin-bottom: 10px;
+    }
+
+    #col-co .avatar-container {
+        width: 155px;
+        height: 155px;
+    }
+
+    #col-es .avatar-container {
+        width: 175px;
+        height: 175px;
+    }
+
+    .clock-card {
+        min-width: 290px;
+        padding: 20px 22px;
+        border-radius: 32px;
+    }
+
+    .analog-clock-svg {
+        width: 128px;
+        height: 128px;
+    }
+
+    .time-display {
+        font-size: 2.9rem;
+    }
+
+    .bridge-card {
+        width: 220px;
+        padding: 14px 16px;
+    }
+
+    .footer {
+        padding: 20px 16px 10px;
+    }
+}
+
+@media (max-width: 899px) {
+    .clocks-container {
+        flex-direction: column;
+        gap: 28px;
+    }
+
+    .space-bridge {
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .bridge-card {
+        width: 100%;
+    }
+}
+
 @media (max-width: 750px) {
     h1 { font-size: 1.8rem; }
-    .clocks-container { gap: 30px; }
-    .clock-card { min-width: 280px; padding: 30px; }
+    .clocks-container { gap: 24px; }
+    .clock-card { min-width: 280px; padding: 28px 24px; }
     .analog-clock-svg { width: 136px; height: 136px; }
     .time-display { font-size: 2.8rem; }
+    .planet-saturn { width: 120px; height: 80px; top: 4%; right: 2%; }
+    .planet-neptune { width: 85px; height: 85px; bottom: 4%; left: 2%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .stars-container,
+    .planet-saturn,
+    .planet-neptune {
+        transform: none !important;
+    }
+
+    .bridge-rocket-inner {
+        animation: none !important;
+        transform: translate(0, 0) scale(0.95) !important;
+    }
 }
 
 .footer {

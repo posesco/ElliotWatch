@@ -253,3 +253,40 @@ export function playToggleSound(): void {
     // Ignorar errores de audio
   }
 }
+
+/**
+ * Reproduce un efecto de propulsión espacial y destello estelar al lanzar el cohete entre Colombia y España.
+ */
+export function playRocketBoostSound(): void {
+  if (isMuted()) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  try {
+    scheduleTone(ctx, {
+      frequency: 261.63, // C4
+      endFrequency: 783.99, // G5
+      startTimeOffset: 0,
+      duration: 0.34,
+      type: 'triangle',
+      peakGain: 0.11,
+    });
+    scheduleTone(ctx, {
+      frequency: 1046.5, // C6
+      startTimeOffset: 0.24,
+      duration: 0.14,
+      type: 'sine',
+      peakGain: 0.09,
+    });
+    scheduleTone(ctx, {
+      frequency: 1318.51, // E6
+      startTimeOffset: 0.34,
+      duration: 0.22,
+      type: 'sine',
+      peakGain: 0.1,
+    });
+  } catch {
+    // Ignorar errores de audio
+  }
+}
+

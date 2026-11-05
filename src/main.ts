@@ -20,10 +20,15 @@ import {
 } from './avatars';
 import { CONFIG } from './config';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
+import {
+  initRocketBridge,
+  initSpaceParallax,
+  updateRocketBridgeTimeDiff,
+} from './space-scene';
 import { formatSpokenTimeEs, speakClockStatus, stopSpeaking } from './speech';
 import { createStars } from './stars';
 import { formatClockDisplay, getTimeByZone } from './time';
-import type { ClockDOMElements, ClockPrefix, ScheduleConfig } from './types';
+import type { ClockDOMElements, ClockPrefix, ScheduleConfig, ZonedTime } from './types';
 
 let activeSpeakingTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -208,7 +213,7 @@ function updateClockUI(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   schedule: ScheduleConfig,
   prefix: ClockPrefix,
-): void {
+): ZonedTime {
   const timezone = CONFIG.timezones[prefix];
   const zoned = getTimeByZone(timezone);
   const activity = getCurrentActivity(schedule, prefix, zoned);
@@ -251,10 +256,22 @@ function updateClockUI(
   updateTextIfChanged(clock.date, display.formattedDate);
   updateTextIfChanged(clock.activityIcon, activity.icon);
   updateTextIfChanged(clock.activityText, activity.label);
+
+  return zoned;
+}
+
+function updateAllClocks(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  schedule: ScheduleConfig,
+): void {
+  const coZoned = updateClockUI(clocks, schedule, 'co');
+  const esZoned = updateClockUI(clocks, schedule, 'es');
+  updateRocketBridgeTimeDiff(coZoned, esZoned);
 }
 
 async function init(): Promise<void> {
   const starsContainer = document.getElementById('stars');
+  const bridgeContainer = document.getElementById('space-bridge');
   const clocks: Record<ClockPrefix, ClockDOMElements> = {
     co: getClockDOMElements('co'),
     es: getClockDOMElements('es'),
@@ -266,6 +283,9 @@ async function init(): Promise<void> {
   setEmotion(clocks, 'es', 'feliz');
 
   createStars(starsContainer, CONFIG.starsCount);
+  initSpaceParallax(starsContainer);
+  initRocketBridge(bridgeContainer);
+
   const [, loadedSchedule] = await Promise.all([loadAvatars(clocks), loadSchedule()]);
   schedule = loadedSchedule;
 
@@ -273,8 +293,7 @@ async function init(): Promise<void> {
   setupInteractions(clocks, () => schedule);
 
   const tick = (): void => {
-    updateClockUI(clocks, schedule, 'co');
-    updateClockUI(clocks, schedule, 'es');
+    updateAllClocks(clocks, schedule);
     requestAnimationFrame(tick);
   };
 
