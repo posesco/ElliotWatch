@@ -94,10 +94,57 @@ h1 {
     text-transform: lowercase;
     font-variant: small-caps;
     letter-spacing: 4px;
-    margin-bottom: 40px;
+    margin-bottom: 18px;
     text-align: center;
     opacity: 0.8;
     text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+}
+
+.header-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.sound-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(0, 210, 255, 0.5);
+    background: rgba(15, 20, 48, 0.75);
+    color: #fff;
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(0, 210, 255, 0.25);
+    transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sound-toggle-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    background: rgba(0, 210, 255, 0.2);
+    border-color: var(--neon-blue);
+}
+
+.sound-toggle-btn:focus-visible {
+    outline: 3px solid var(--astro-yellow);
+    outline-offset: 3px;
+}
+
+.sound-toggle-btn.is-muted {
+    border-color: rgba(255, 82, 82, 0.6);
+    background: rgba(40, 15, 30, 0.75);
+    box-shadow: 0 0 14px rgba(255, 82, 82, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.sound-toggle-icon {
+    font-size: 1.2rem;
+    line-height: 1;
 }
 
 @keyframes h1-pulse {
@@ -619,6 +666,39 @@ h1 {
     background: rgba(15, 23, 42, 0.75);
     border-color: rgba(0, 210, 255, 0.25);
     color: rgba(226, 232, 240, 0.85);
+}
+
+.speak-hint {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.75);
+    letter-spacing: 0.3px;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.clock-card:hover .speak-hint {
+    color: var(--astro-yellow);
+}
+
+.clock-card:focus-visible {
+    outline: 3px solid var(--astro-yellow);
+    outline-offset: 4px;
+}
+
+.clock-card.speaking {
+    box-shadow: 0 0 30px rgba(0, 210, 255, 0.65), 0 15px 35px rgba(0, 0, 0, 0.5) !important;
+    border-color: var(--neon-blue) !important;
+}
+
+.clock-card.speaking .speak-hint {
+    color: var(--neon-blue);
+    transform: scale(1.05);
+}
+
+.asleep .speak-hint {
+    opacity: 0.5;
 }
 
 @media (max-width: 750px) {

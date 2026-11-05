@@ -4,12 +4,23 @@ import {
   renderAnalogClockFace,
   updateAnalogClock,
 } from './analog-clock';
+import {
+  isMuted,
+  playClockChime,
+  playEmotionSound,
+  playSleepSound,
+  playToggleSound,
+  toggleMuted,
+} from './audio';
 import { cycleEmotion, loadAvatars, setEmotion } from './avatars';
 import { CONFIG } from './config';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
+import { formatSpokenTimeEs, speakClockStatus, stopSpeaking } from './speech';
 import { createStars } from './stars';
 import { formatClockDisplay, getTimeByZone } from './time';
 import type { ClockDOMElements, ClockPrefix, ScheduleConfig } from './types';
+
+let activeSpeakingTimer: ReturnType<typeof setTimeout> | null = null;
 
 function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
   const analogContainer = document.getElementById(`analog-${prefix}`);
@@ -30,28 +41,129 @@ function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
   };
 }
 
-function setupInteractions(clocks: Record<ClockPrefix, ClockDOMElements>): void {
+function clearSpeakingState(clocks: Record<ClockPrefix, ClockDOMElements>): void {
+  if (activeSpeakingTimer !== null) {
+    clearTimeout(activeSpeakingTimer);
+    activeSpeakingTimer = null;
+  }
+  clocks.co.card?.classList.remove('speaking');
+  clocks.es.card?.classList.remove('speaking');
+}
+
+function updateSoundToggleUI(muted: boolean): void {
+  const button = document.getElementById('sound-toggle');
+  const icon = document.getElementById('sound-toggle-icon');
+  const label = document.getElementById('sound-toggle-label');
+
+  if (button) {
+    button.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    button.setAttribute(
+      'aria-label',
+      muted ? 'Activar sonidos y voz' : 'Silenciar sonidos y voz',
+    );
+    button.classList.toggle('is-muted', muted);
+  }
+  if (icon) {
+    icon.textContent = muted ? '🔇' : '🔊';
+  }
+  if (label) {
+    label.textContent = muted ? 'Silenciado' : 'Sonido activo';
+  }
+}
+
+function setupSoundToggle(clocks: Record<ClockPrefix, ClockDOMElements>): void {
+  updateSoundToggleUI(isMuted());
+  const button = document.getElementById('sound-toggle');
+  if (!button) return;
+
+  button.addEventListener('click', () => {
+    const muted = toggleMuted();
+    updateSoundToggleUI(muted);
+    if (muted) {
+      stopSpeaking();
+      clearSpeakingState(clocks);
+    } else {
+      playToggleSound();
+    }
+  });
+}
+
+function handleCardActivation(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  getSchedule: () => ScheduleConfig,
+  prefix: ClockPrefix,
+): void {
+  const { card } = clocks[prefix];
+  if (!card) return;
+
+  const pulseTargets = card.querySelectorAll<HTMLElement>(
+    '.time-display, .analog-clock-container',
+  );
+  for (const target of pulseTargets) {
+    target.classList.remove('zoom-pulse');
+    void target.offsetWidth;
+    target.classList.add('zoom-pulse');
+  }
+
+  playClockChime();
+
+  const zoned = getTimeByZone(CONFIG.timezones[prefix]);
+  const activity = getCurrentActivity(getSchedule(), prefix, zoned);
+  const spokenText = formatSpokenTimeEs(
+    prefix,
+    zoned.hours24,
+    zoned.minutes,
+    activity.speechText,
+  );
+
+  clearSpeakingState(clocks);
+  if (!isMuted()) {
+    card.classList.add('speaking');
+    activeSpeakingTimer = setTimeout(() => {
+      card.classList.remove('speaking');
+      activeSpeakingTimer = null;
+    }, 4500);
+  }
+
+  speakClockStatus(spokenText, () => {
+    if (activeSpeakingTimer !== null) {
+      clearTimeout(activeSpeakingTimer);
+      activeSpeakingTimer = null;
+    }
+    card.classList.remove('speaking');
+  });
+}
+
+function setupInteractions(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  getSchedule: () => ScheduleConfig,
+): void {
   const prefixes: ClockPrefix[] = ['co', 'es'];
 
   for (const prefix of prefixes) {
-    const { container, card } = clocks[prefix];
+    const { column, container, card } = clocks[prefix];
 
     if (container) {
       container.addEventListener('click', (e) => {
         e.stopPropagation();
-        cycleEmotion(clocks, prefix);
+        const nextEmotion = cycleEmotion(clocks, prefix);
+        if (column?.classList.contains('asleep')) {
+          playSleepSound();
+        } else {
+          playEmotionSound(nextEmotion);
+        }
       });
     }
 
     if (card) {
       card.addEventListener('click', () => {
-        const pulseTargets = card.querySelectorAll<HTMLElement>(
-          '.time-display, .analog-clock-container',
-        );
-        for (const target of pulseTargets) {
-          target.classList.remove('zoom-pulse');
-          void target.offsetWidth;
-          target.classList.add('zoom-pulse');
+        handleCardActivation(clocks, getSchedule, prefix);
+      });
+
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleCardActivation(clocks, getSchedule, prefix);
         }
       });
     }
@@ -128,7 +240,8 @@ async function init(): Promise<void> {
   const [, loadedSchedule] = await Promise.all([loadAvatars(clocks), loadSchedule()]);
   schedule = loadedSchedule;
 
-  setupInteractions(clocks);
+  setupSoundToggle(clocks);
+  setupInteractions(clocks, () => schedule);
 
   const tick = (): void => {
     updateClockUI(clocks, schedule, 'co');

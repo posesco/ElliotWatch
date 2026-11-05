@@ -22,6 +22,12 @@
     <header>
         <h1>🚀 Aventuras espaciales de Elliot 👨‍🚀</h1>
         <h2 class="subtitle">Relojes del mundo</h2>
+        <div class="header-controls">
+            <button type="button" class="sound-toggle-btn" id="sound-toggle" aria-pressed="false" aria-label="Silenciar sonidos y voz">
+                <span class="sound-toggle-icon" id="sound-toggle-icon" aria-hidden="true">🔊</span>
+                <span class="sound-toggle-label" id="sound-toggle-label">Sonido activo</span>
+            </button>
+        </div>
     </header>
 
     <main class="clocks-container">
@@ -31,7 +37,7 @@
             <div class="avatar-container emotion-feliz" aria-hidden="true">
                 <!-- SVG inyectado por JS -->
             </div>
-            <div class="clock-card" id="card-co" role="button" aria-label="Ver detalles de hora en Colombia">
+            <div class="clock-card" id="card-co" role="button" tabindex="0" aria-label="Escuchar la hora y actividad de Elliot en Colombia">
                 <div class="person-label">🇨🇴 Elliot 🇨🇴</div>
                 <div class="country-name">Colombia</div>
                 <div class="timezone">Bogotá (UTC-5)</div>
@@ -54,6 +60,7 @@
                     <span class="activity-icon" id="activity-icon-co" aria-hidden="true">🎨</span>
                     <span class="activity-text" id="activity-text-co">Jugando y haciendo tareas</span>
                 </div>
+                <div class="speak-hint" aria-hidden="true">🔈 Toca el reloj para escuchar la hora</div>
             </div>
         </article>
 
@@ -62,7 +69,7 @@
             <div class="avatar-container emotion-feliz" aria-hidden="true">
                 <!-- SVG inyectado por JS -->
             </div>
-            <div class="clock-card" id="card-es" role="button" aria-label="Ver detalles de hora en España">
+            <div class="clock-card" id="card-es" role="button" tabindex="0" aria-label="Escuchar la hora y actividad de Papá en España">
                 <div class="person-label">🇪🇸 Papá 🇪🇸</div>
                 <div class="country-name">España</div>
                 <div class="timezone">Madrid (UTC+1/2)</div>
@@ -85,6 +92,7 @@
                     <span class="activity-icon" id="activity-icon-es" aria-hidden="true">💻</span>
                     <span class="activity-text" id="activity-text-es">Trabajando</span>
                 </div>
+                <div class="speak-hint" aria-hidden="true">🔈 Toca el reloj para escuchar la hora</div>
             </div>
         </article>
 
