@@ -11,6 +11,7 @@ import {
   toggleMuted,
 } from './audio';
 import {
+  EMOTION_META,
   getCurrentEmotion,
   handleAvatarInteraction,
   loadAvatars,
@@ -28,7 +29,7 @@ import {
 import { formatSpokenTimeEs, speakClockStatus, stopSpeaking } from './speech';
 import { createStars } from './stars';
 import { formatClockDisplay, getTimeByZone } from './time';
-import type { ClockDOMElements, ClockPrefix, ScheduleConfig, ZonedTime } from './types';
+import type { ClockDOMElements, ClockPrefix, Emotion, ScheduleConfig, ZonedTime } from './types';
 
 let activeSpeakingTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -201,6 +202,40 @@ function updateTextIfChanged(element: HTMLElement | null, value: string): void {
   }
 }
 
+export function updateAttributeIfChanged(
+  element: HTMLElement | null,
+  attribute: string,
+  value: string,
+): void {
+  if (element && element.getAttribute(attribute) !== value) {
+    element.setAttribute(attribute, value);
+  }
+}
+
+export function formatCardAriaLabel(
+  prefix: ClockPrefix,
+  hours: string,
+  minutes: string,
+  ampm: string,
+  activityLabel: string,
+): string {
+  const personLocation = prefix === 'co' ? 'Elliot en Colombia' : 'Papá en España';
+  return `Reloj de ${personLocation}: ${hours}:${minutes} ${ampm}, ${activityLabel}. Toca para escuchar la hora en voz alta`;
+}
+
+export function formatColumnAriaLabel(
+  prefix: ClockPrefix,
+  isAwake: boolean,
+  emotion: Emotion,
+): string {
+  const personLocation = prefix === 'co' ? 'Elliot en Colombia' : 'Papá en España';
+  if (!isAwake) {
+    return `Reloj de ${personLocation} (durmiendo)`;
+  }
+  const emotionLabel = EMOTION_META[emotion]?.label ?? emotion;
+  return `Reloj de ${personLocation} (despierto, ${emotionLabel})`;
+}
+
 function isReducedMotionPreferred(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -234,13 +269,21 @@ function updateClockUI(
       clock.card.classList.remove('theme-day');
     }
 
+    const currentEmotion = getCurrentEmotion(clock.container ?? clock.column);
     if (!clock.container?.classList.contains('sleep-nuzzle')) {
-      syncEmotionPickerState(
-        clock.column,
-        getCurrentEmotion(clock.container ?? clock.column),
-        !display.isAwake,
-      );
+      syncEmotionPickerState(clock.column, currentEmotion, !display.isAwake);
     }
+
+    updateAttributeIfChanged(
+      clock.column,
+      'aria-label',
+      formatColumnAriaLabel(prefix, display.isAwake, currentEmotion),
+    );
+    updateAttributeIfChanged(
+      clock.card,
+      'aria-label',
+      formatCardAriaLabel(prefix, display.hours, display.minutes, display.ampm, activity.label),
+    );
   }
 
   if (clock.analogClock) {
