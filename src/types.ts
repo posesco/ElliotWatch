@@ -51,10 +51,25 @@ export interface ClockConfig {
   timezones: Record<ClockPrefix, string>;
 }
 
+export interface AnalogHandAngles {
+  hourAngle: number;
+  minuteAngle: number;
+  secondAngle: number;
+}
+
+export interface AnalogClockElements {
+  svg: SVGSVGElement;
+  hourHand: SVGLineElement;
+  minuteHand: SVGLineElement;
+  secondHand: SVGLineElement;
+}
+
 export interface ClockDOMElements {
   column: HTMLElement | null;
   container: HTMLElement | null;
   card: HTMLElement | null;
+  analogContainer: HTMLElement | null;
+  analogClock: AnalogClockElements | null;
   time: HTMLElement | null;
   secondsText: HTMLElement | null;
   ampm: HTMLElement | null;

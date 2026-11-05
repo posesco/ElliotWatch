@@ -377,10 +377,169 @@ h1 {
     font-family: 'Nunito', sans-serif;
 }
 
-.time-display {
-    font-size: 4.5rem;
+.clocks-dual-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 10px 0 8px 0;
+}
+
+.analog-clock-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.analog-clock-svg {
+    width: 156px;
+    height: 156px;
+    overflow: visible;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+}
+
+.analog-clock-bezel {
+    fill: none;
+    stroke: rgba(0, 210, 255, 0.45);
+    stroke-width: 3px;
+}
+
+.analog-clock-face {
+    fill: rgba(15, 20, 48, 0.85);
+    stroke: rgba(255, 255, 255, 0.25);
+    stroke-width: 2.5px;
+}
+
+.analog-clock-inner-ring {
+    fill: none;
+    stroke: rgba(255, 183, 3, 0.22);
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 4;
+}
+
+.analog-tick {
+    stroke-linecap: round;
+}
+
+.analog-tick-major {
+    stroke: var(--neon-blue);
+    stroke-width: 2.5px;
+}
+
+.analog-tick-minor {
+    stroke: rgba(255, 255, 255, 0.4);
+    stroke-width: 1.2px;
+}
+
+.analog-hour-number {
+    fill: var(--astro-yellow);
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-size: 16px;
     font-weight: 700;
-    margin: 20px 0 10px 0;
+    user-select: none;
+}
+
+.analog-minute-hint {
+    fill: var(--neon-blue);
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    opacity: 0.85;
+    user-select: none;
+}
+
+.analog-hand-hour {
+    stroke: var(--astro-yellow);
+    stroke-width: 6.5px;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+
+.analog-hand-minute {
+    stroke: var(--neon-blue);
+    stroke-width: 4.5px;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+
+.analog-hand-second {
+    stroke: var(--btn-red);
+    stroke-width: 2px;
+}
+
+.analog-center-cap {
+    fill: var(--astro-yellow);
+    stroke: #0f1430;
+    stroke-width: 2px;
+}
+
+.analog-center-dot {
+    fill: var(--btn-red);
+}
+
+.analog-legend {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(15, 20, 48, 0.55);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.analog-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.analog-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.analog-legend-hour {
+    color: var(--astro-yellow);
+}
+
+.analog-legend-hour .analog-legend-dot {
+    background: var(--astro-yellow);
+    box-shadow: 0 0 6px var(--astro-yellow);
+}
+
+.analog-legend-minute {
+    color: var(--neon-blue);
+}
+
+.analog-legend-minute .analog-legend-dot {
+    background: var(--neon-blue);
+    box-shadow: 0 0 6px var(--neon-blue);
+}
+
+.asleep .analog-clock-svg {
+    opacity: 0.72;
+    filter: brightness(0.75) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
+    transition: all 1.5s ease;
+}
+
+.asleep .analog-legend {
+    opacity: 0.65;
+    background: rgba(5, 8, 22, 0.75);
+}
+
+.time-display {
+    font-size: 4rem;
+    font-weight: 700;
+    margin: 6px 0 6px 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -466,7 +625,8 @@ h1 {
     h1 { font-size: 1.8rem; }
     .clocks-container { gap: 30px; }
     .clock-card { min-width: 280px; padding: 30px; }
-    .time-display { font-size: 3rem; }
+    .analog-clock-svg { width: 136px; height: 136px; }
+    .time-display { font-size: 2.8rem; }
 }
 
 .footer {

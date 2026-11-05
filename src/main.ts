@@ -1,4 +1,9 @@
 import './styles/main.css';
+import {
+  calculateHandAngles,
+  renderAnalogClockFace,
+  updateAnalogClock,
+} from './analog-clock';
 import { cycleEmotion, loadAvatars, setEmotion } from './avatars';
 import { CONFIG } from './config';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
@@ -7,10 +12,13 @@ import { formatClockDisplay, getTimeByZone } from './time';
 import type { ClockDOMElements, ClockPrefix, ScheduleConfig } from './types';
 
 function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
+  const analogContainer = document.getElementById(`analog-${prefix}`);
   return {
     column: document.getElementById(`col-${prefix}`),
     container: document.querySelector<HTMLElement>(`#col-${prefix} .avatar-container`),
     card: document.getElementById(`card-${prefix}`),
+    analogContainer,
+    analogClock: analogContainer ? renderAnalogClockFace(analogContainer, prefix) : null,
     time: document.getElementById(`time-${prefix}`),
     secondsText: document.getElementById(`sec-text-${prefix}`),
     ampm: document.getElementById(`ampm-${prefix}`),
@@ -37,11 +45,13 @@ function setupInteractions(clocks: Record<ClockPrefix, ClockDOMElements>): void 
 
     if (card) {
       card.addEventListener('click', () => {
-        const timeDisplay = card.querySelector<HTMLElement>('.time-display');
-        if (timeDisplay) {
-          timeDisplay.classList.remove('zoom-pulse');
-          void timeDisplay.offsetWidth;
-          timeDisplay.classList.add('zoom-pulse');
+        const pulseTargets = card.querySelectorAll<HTMLElement>(
+          '.time-display, .analog-clock-container',
+        );
+        for (const target of pulseTargets) {
+          target.classList.remove('zoom-pulse');
+          void target.offsetWidth;
+          target.classList.add('zoom-pulse');
         }
       });
     }
@@ -52,6 +62,14 @@ function updateTextIfChanged(element: HTMLElement | null, value: string): void {
   if (element && element.textContent !== value) {
     element.textContent = value;
   }
+}
+
+function isReducedMotionPreferred(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 function updateClockUI(
@@ -77,6 +95,12 @@ function updateClockUI(
       clock.card.classList.add('theme-night');
       clock.card.classList.remove('theme-day');
     }
+  }
+
+  if (clock.analogClock) {
+    const smoothSeconds = !isReducedMotionPreferred();
+    const angles = calculateHandAngles(zoned, smoothSeconds);
+    updateAnalogClock(clock.analogClock, angles);
   }
 
   updateTextIfChanged(clock.time, `${display.hours}:${display.minutes}`);
