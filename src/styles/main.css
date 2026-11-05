@@ -32,8 +32,8 @@
 }
 
 .chibi-master {
-    stroke: #000;
-    stroke-width: 4px; /* Line Art grueso */
+    /* Material highlights stay clean; structural edges define their own stroke. */
+    stroke: none;
 }
 
 html, body {
@@ -527,7 +527,7 @@ h1 {
 /* Chibi Astronaut SVG */
 .avatar-container {
     position: relative;
-    margin-bottom: -14px;
+    margin-bottom: 6px;
     z-index: 2;
     display: flex;
     align-items: center;
@@ -772,6 +772,10 @@ h1 {
 
 .asleep .eye-lid {
     transform: scaleY(0); /* Ojos cerrados */
+}
+
+.asleep .eye-surprise {
+    display: none !important;
 }
 
 .asleep .eye-static {

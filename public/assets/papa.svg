@@ -1,55 +1,92 @@
 <svg class="chibi-astronaut" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-    <g class="chibi-master">
-        <!-- Z-10: Mochila -->
-        <rect x="140" y="220" width="232" height="240" rx="30" fill="#f0f0f0" />
-        <line x1="340" y1="60" x2="340" y2="120" stroke="#000" stroke-width="8" />
-        <circle cx="340" cy="50" r="12" fill="var(--btn-red)" />
-
-        <!-- Z-20: Base Cuerpo -->
-        <rect x="180" y="420" width="70" height="80" rx="20" fill="var(--astro-blue)" />
-        <rect x="262" y="420" width="70" height="80" rx="20" fill="var(--astro-blue)" />
-        <rect x="90" y="240" width="70" height="150" rx="30" fill="var(--astro-blue)" />
-        <rect x="352" y="240" width="70" height="150" rx="30" fill="var(--astro-blue)" />
-        <rect x="140" y="230" width="232" height="220" rx="40" fill="var(--astro-blue)" />
-
-        <!-- Z-30: Uniones -->
-        <rect x="90" y="300" width="70" height="18" fill="var(--astro-unions)" />
-        <rect x="352" y="300" width="70" height="18" fill="var(--astro-unions)" />
-        <rect x="180" y="450" width="70" height="18" fill="var(--astro-unions)" />
-        <rect x="262" y="450" width="70" height="18" fill="var(--astro-unions)" />
-
-        <!-- Z-40: Panel de Pecho -->
-        <rect x="186" y="270" width="140" height="100" rx="15" fill="#f1f1f1" />
-        <g class="panel-botones">
-            <rect x="200" y="285" width="25" height="25" rx="5" fill="var(--btn-green)" />
-            <rect x="235" y="285" width="25" height="25" rx="5" fill="var(--btn-red)" />
-            <rect x="270" y="285" width="40" height="25" rx="5" fill="#333" />
-            <rect x="200" y="325" width="110" height="15" rx="5" fill="var(--btn-gold)" />
-            <circle cx="210" cy="355" r="5" fill="var(--neon-blue)" />
-            <circle cx="230" cy="355" r="5" fill="var(--neon-blue)" />
-            <circle cx="250" cy="355" r="5" fill="var(--neon-blue)" />
+    <defs>
+        <radialGradient id="papa-shell" cx="30%" cy="20%" r="85%">
+            <stop stop-color="#a0e7fa"/><stop offset=".36" stop-color="#0077b6"/><stop offset=".8" stop-color="#082d58"/><stop offset="1" stop-color="#101d35"/>
+        </radialGradient>
+        <linearGradient id="papa-fabric" x1="0" y1="0" x2="1" y2=".65">
+            <stop stop-color="#a0e7fa"/><stop offset=".32" stop-color="#0077b6"/><stop offset="1" stop-color="#082d58"/>
+        </linearGradient>
+        <linearGradient id="papa-metal" x1="0" y1="0" x2=".8" y2="1">
+            <stop stop-color="#fff"/><stop offset=".24" stop-color="#c5dce9"/><stop offset=".52" stop-color="#506b83"/><stop offset=".73" stop-color="#d9e8f0"/><stop offset="1" stop-color="#30445d"/>
+        </linearGradient>
+        <radialGradient id="papa-glass" cx="35%" cy="18%" r="90%">
+            <stop stop-color="#396581"/><stop offset=".48" stop-color="#102c46"/><stop offset=".8" stop-color="#071323"/><stop offset="1" stop-color="#225c73"/>
+        </radialGradient>
+        <linearGradient id="papa-reflection" x1="0" y1="0" x2=".8" y2="1">
+            <stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#a8ecff" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+    <g class="chibi-master" stroke="none">
+        <!-- Life-support pack, padded limbs and contact shadows. -->
+        <g transform="translate(-23 -76) scale(1.09 1.23)">
+            <rect x="166" y="276" width="180" height="140" rx="26" fill="url(#papa-metal)" stroke="#20354e" stroke-width="3"/>
+            <rect x="155" y="305" width="19" height="69" rx="8" fill="#334960"/>
+            <rect x="338" y="305" width="19" height="69" rx="8" fill="#334960"/>
+            <path d="M341 297L356 267V244" fill="none" stroke="#97b6cb" stroke-width="5"/>
+            <circle cx="356" cy="242" r="6" fill="#89ffe0"/>
+            <rect x="192" y="389" width="55" height="65" rx="23" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
+            <rect x="265" y="389" width="55" height="65" rx="23" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
+            <path d="M201 411H239M273 411H311M201 419H239M273 419H311" stroke="#25334a" stroke-width="5"/>
+            <path d="M195 435Q219 426 243 438L247 458Q219 471 189 458Z M269 438Q294 426 318 435L324 458Q293 471 265 458Z" fill="url(#papa-metal)" stroke="#20354e" stroke-width="3"/>
+            <path d="M191 456Q219 463 246 456M267 456Q295 463 322 456" fill="none" stroke="#24374d" stroke-width="7"/>
+            <path d="M174 291Q144 278 133 306L119 347Q119 365 143 370Q161 371 170 345L188 313Z M338 291Q368 278 379 306L393 347Q393 365 369 370Q351 371 342 345L324 313Z" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
+            <path d="M126 334L163 346M124 342L160 354M349 346L386 334M352 354L388 342" stroke="#25334a" stroke-width="6"/>
+            <path d="M119 352Q137 347 156 363L152 381Q133 397 117 380Q109 369 119 352Z M393 352Q375 347 356 363L360 381Q379 397 395 380Q403 369 393 352Z" fill="url(#papa-metal)" stroke="#20354e" stroke-width="3"/>
+            <path d="M124 367L144 377M368 377L388 367" stroke="#617a90" stroke-width="3"/>
+            <path d="M184 289Q207 275 256 280Q305 275 328 289L338 370Q340 405 310 418Q256 430 202 418Q172 405 174 370Z" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
+            <path d="M191 315L188 367Q184 395 206 402M320 316L324 366Q329 391 309 401" fill="none" stroke="#a0e7fa" stroke-width="2" stroke-opacity=".55"/>
+            <path d="M201 393Q256 407 311 393L309 411Q256 424 203 411Z" fill="#26384e"/>
+            <rect x="246" y="399" width="20" height="15" rx="3" fill="url(#papa-metal)"/>
+            <path d="M199 302L211 386M313 302L301 386" stroke="#1b2d43" stroke-width="10" stroke-opacity=".7"/>
+            <path d="M200 303L211 386M312 303L301 386" stroke="#bfd5de" stroke-width="3"/>
+            <ellipse cx="256" cy="292" rx="66" ry="22" fill="#17293b"/>
+            <ellipse cx="256" cy="286" rx="64" ry="18" fill="url(#papa-metal)"/>
+            <path d="M202 289Q256 309 310 289" fill="none" stroke="#7d9aac" stroke-width="3"/>
+            <!-- Recessed chest console, lit display and four tactile keys. -->
+            <rect x="211" y="314" width="90" height="69" rx="13" fill="#162c42" fill-opacity=".45"/>
+            <rect x="210" y="308" width="92" height="68" rx="12" fill="url(#papa-metal)" stroke="#274057" stroke-width="3"/>
+            <rect x="221" y="319" width="70" height="27" rx="5" fill="#0b253a"/>
+            <path d="M227 335H238L242 326L247 340L252 332H271" fill="none" stroke="#81f8dd" stroke-width="2"/>
+            <circle cx="281" cy="329" r="3" fill="#81f8dd"/>
+            <g class="panel-botones">
+                <rect x="221" y="353" width="12" height="9" rx="2" fill="#73dec8"/>
+                <rect x="239" y="353" width="12" height="9" rx="2" fill="#ff7c80"/>
+                <rect x="257" y="353" width="12" height="9" rx="2" fill="#ffe296"/>
+                <rect x="275" y="353" width="12" height="9" rx="2" fill="#93d7ff"/>
+            </g>
+            <path d="M217 314H221M291 314H295M217 369H221M291 369H295" stroke="#435d72" stroke-width="2"/>
+            <circle cx="185" cy="311" r="11" fill="#e6eef1" stroke="#3c596b" stroke-width="2"/>
+            <path d="M185 303L187 309L194 311L187 313L185 320L183 313L177 311L183 309Z" fill="#0077b6"/>
         </g>
-
-        <!-- Z-50: Casco -->
-        <circle cx="256" cy="140" r="130" fill="var(--astro-blue)" />
-
-        <!-- Z-60: Visor -->
-        <ellipse cx="256" cy="140" rx="100" ry="75" fill="var(--astro-visor)" />
-        <path d="M190 110 Q256 80 322 110" stroke="#fff" stroke-width="10" stroke-opacity="0.6" fill="none" />
-
-        <!-- Expresiones v2.1 -->
+        <!-- Spherical enamel shell and a machined, inset visor seal. -->
+        <circle cx="256" cy="140" r="130" fill="url(#papa-shell)" stroke="#1b2c43" stroke-width="3"/>
+        <path d="M152 93Q168 27 248 22" fill="none" stroke="#a0e7fa" stroke-width="5" stroke-opacity=".7"/>
+        <path d="M366 160Q359 227 299 254" fill="none" stroke="#a4dbef" stroke-opacity=".2" stroke-width="3"/>
+        <ellipse cx="256" cy="145" rx="110" ry="87" fill="#131f33" fill-opacity=".55"/>
+        <ellipse cx="256" cy="140" rx="108" ry="83" fill="url(#papa-metal)" stroke="#1a2b40" stroke-width="3"/>
+        <ellipse cx="256" cy="140" rx="100" ry="75" fill="url(#papa-glass)" stroke="#0b1c2d" stroke-width="4"/>
+        <path d="M171 115Q178 72 252 72Q289 73 311 97Q233 75 171 115Z" fill="url(#papa-reflection)"/>
+        <path d="M165 145Q164 170 179 183" fill="none" stroke="#a8eeff" stroke-width="3" stroke-opacity=".4"/>
+        <path d="M278 206Q336 199 347 164" fill="none" stroke="#5bc7e4" stroke-width="2" stroke-opacity=".35"/>
+        <g fill="url(#papa-metal)" stroke="#263b53" stroke-width="2">
+            <rect x="121" y="127" width="16" height="37" rx="7"/>
+            <rect x="375" y="127" width="16" height="37" rx="7"/>
+        </g>
+        <path d="M127 137V153M383 137V153" stroke="#8bacbe" stroke-width="3"/>
+        <rect x="234" y="248" width="44" height="8" rx="4" fill="#20384e"/>
+        <path d="M241 252H251M259 252H270" stroke="#9ed4e1" stroke-width="2"/>
         <g class="expresiones">
             <path class="brow-sad" d="M215 115 L235 130 M275 130 L295 115" stroke="#fff" stroke-width="5" fill="none" />
             <path class="brow-angry" d="M215 130 L235 115 M275 115 L295 130" stroke="#fff" stroke-width="5" fill="none" />
             <path class="brow-surprise" d="M215 105 Q235 90 250 105 M262 105 Q277 90 292 105" stroke="#fff" stroke-width="4" fill="none" />
             
             <g class="ojos">
-                <circle class="eye-lid" cx="230" cy="145" r="10" fill="#fff" />
-                <circle class="eye-lid" cx="282" cy="145" r="10" fill="#fff" />
-                <circle class="eye-surprise" cx="230" cy="145" r="15" stroke="#fff" stroke-width="3" fill="none" style="display:none;" />
-                <circle class="eye-surprise" cx="282" cy="145" r="15" stroke="#fff" stroke-width="3" fill="none" style="display:none;" />
-                <path class="eye-static" d="M220 145 Q230 155 240 145" stroke="#fff" stroke-width="6" fill="none" style="display:none;" />
-                <path class="eye-static" d="M272 145 Q282 155 292 145" stroke="#fff" stroke-width="6" fill="none" style="display:none;" />
+                <g class="eye-lid"><circle cx="230" cy="145" r="10" fill="#e6fbff"/><circle cx="232" cy="146" r="6" fill="#49bad5"/><circle cx="233" cy="145" r="3" fill="#0d344e"/><circle cx="227" cy="141" r="3" fill="#fff"/></g>
+                <g class="eye-lid"><circle cx="282" cy="145" r="10" fill="#e6fbff"/><circle cx="284" cy="146" r="6" fill="#49bad5"/><circle cx="285" cy="145" r="3" fill="#0d344e"/><circle cx="279" cy="141" r="3" fill="#fff"/></g>
+                <circle class="eye-surprise" cx="230" cy="145" r="15" stroke="#fff" stroke-width="3" fill="none" />
+                <circle class="eye-surprise" cx="282" cy="145" r="15" stroke="#fff" stroke-width="3" fill="none" />
+                <path class="eye-static" style="display:none;" d="M220 145 Q230 155 240 145" stroke="#fff" stroke-width="6" fill="none" />
+                <path class="eye-static" style="display:none;" d="M272 145 Q282 155 292 145" stroke="#fff" stroke-width="6" fill="none" />
             </g>
 
             <path class="mouth-happy" d="M236 180 Q256 195 276 180" stroke="#fff" stroke-width="5" fill="none" />
@@ -60,10 +97,8 @@
             <circle class="mouth-sorpresa" cx="256" cy="190" r="12" stroke="#fff" stroke-width="4" fill="none" />
         </g>
     </g>
-
-    <g class="zzz-group" style="display:none;">
-        <text x="380" y="120" fill="white" font-weight="bold" font-size="30">Z</text>
-        <text x="400" y="90" fill="white" font-weight="bold" font-size="40">Z</text>
-        <text x="420" y="60" fill="white" font-weight="bold" font-size="50">Z</text>
+    <g class="zzz-group" style="display:none;" fill="#e1f4ff" font-family="sans-serif" font-weight="bold">
+        <text x="390" y="130" font-size="32">Z</text>
+        <text x="422" y="93" font-size="43">Z</text>
     </g>
 </svg>
