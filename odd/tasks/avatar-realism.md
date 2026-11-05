@@ -20,11 +20,12 @@
   - Checks observados: `npm test` PASS (53/53, 6 archivos); `npm run typecheck`, `npm run lint`, `npm run build` y `git diff --check` PASS.
   - Navegador: `node /tmp/check-elliot-avatars.mjs` PASS en Chromium aislado: 2 personajes × 6 emociones × despierto/dormido; 10 IDs únicos, ninguna referencia rota; movimiento reducido respetado. Capturas escritorio 1440×1100 y móvil 390×844 revisadas, incluidas botas completas y ojos cerrados durante sorpresa dormida. Script y capturas de QA temporales en `/tmp`.
   - Entorno: primer arranque de Vite y Chromium bloqueado por sandbox; reintento autorizado fuera de sandbox PASS. Plugin Browser no pudo arrancar por módulo ausente; se usó Chromium temporal local. Sin bloqueos funcionales pendientes.
-  - Evidencia/commit: implementación verificada, identidad del commit pendiente de registrar al crearlo.
+  - Evidencia/commit: `2e242ae5f2f8a29f7e72c92cfbfd5ac6f52099af` — `feat(avatars): add dimensional lighting and detailed astronaut suits`.
+  - RDD posterior al commit: `gentle-ai review assess --cwd /home/posesco/Projects/ElliotWatch --agent codex --base-ref 727f1af --committed-only --json` no disponible (exit 127, command not found). Tier desconocido, sin aprobación ni descenso de riesgo; preflight STATUS no ejecutable sin CLI/next transition.
 
 ## Progreso
 
 - Exploración completada: arte vectorial plano identificado; se conserva SVG para mantener nitidez y animaciones.
 - Resultado: T1 completada y verificada; separación inferior ajustada a 6px para mostrar las botas de Papá completas.
-- Recuento observado antes del commit: 301 líneas de autor (193 adiciones + 108 eliminaciones) en arte/CSS/guía; la previsión de 450–500 fue conservadora. Se conserva la estrategia de cadena aceptada por el usuario.
-- Siguiente paso: commit local y registro de su identidad; publicación queda a decisión del usuario. Engram y evaluación nativa RDD siguen no disponibles.
+- Recuento observado del commit T1: 331 líneas de autor (223 adiciones + 108 eliminaciones), incluyendo documento ODD; 301 en arte/CSS/guía. La previsión de 450–500 fue conservadora. Se conserva la estrategia de cadena aceptada por el usuario. Slice T1: commit `2e242ae`, base `727f1af`.
+- Siguiente paso: revisar el resultado local; publicación queda a decisión del usuario. Engram y evaluación nativa RDD siguen no disponibles. No hay comprobaciones funcionales pendientes.
