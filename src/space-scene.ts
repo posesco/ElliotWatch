@@ -1,3 +1,4 @@
+import skibidiBattleCityUrl from './assets/images/skibidi_city_battleground_1798029277362.jpg';
 import { playRocketBoostSound } from './audio';
 import type { ZonedTime } from './types';
 
@@ -23,7 +24,7 @@ export function getHoursDifference(coZoned: ZonedTime, esZoned: ZonedTime): numb
 }
 
 /**
- * Formatea la diferencia horaria corta para el badge del puente espacial (ej. "+6 h" o "+7 h").
+ * Formatea la diferencia horaria corta para el puente de La Alianza (ej. "+6 h" o "+7 h").
  */
 export function formatHoursDifference(coZoned: ZonedTime, esZoned: ZonedTime): string {
   const diffHours = getHoursDifference(coZoned, esZoned);
@@ -42,8 +43,9 @@ export function formatHoursDifferenceLabel(coZoned: ZonedTime, esZoned: ZonedTim
 }
 
 /**
- * Inicializa las capas decorativas de nebulosa y planetas SVG con efecto parallax suave.
- * Devuelve una función de limpieza para eliminar el listener de movimiento si es necesario.
+ * Inicializa la escena ambiental inspirada en la serie Skibidi Toilet:
+ * campo de batalla urbano con edificios, Titan Cameraman al fondo, helicóptero Speakerman,
+ * dron cámara de La Alianza y cameos de Plungerman (Cameraman) y G-Man Skibidi Toilet.
  */
 export function initSpaceParallax(sceneContainer: HTMLElement | null): () => void {
   if (!sceneContainer) {
@@ -53,50 +55,198 @@ export function initSpaceParallax(sceneContainer: HTMLElement | null): () => voi
   let backdropLayer = sceneContainer.querySelector<HTMLElement>('.space-backdrop-layer');
   if (!backdropLayer) {
     backdropLayer = document.createElement('div');
-    backdropLayer.className = 'space-backdrop-layer';
+    backdropLayer.className = 'space-backdrop-layer alliance-base-layer';
     backdropLayer.setAttribute('aria-hidden', 'true');
 
     backdropLayer.innerHTML = `
-      <div class="nebula-orb nebula-orb-cyan" data-depth="0.015"></div>
-      <div class="nebula-orb nebula-orb-purple" data-depth="0.02"></div>
-      <div class="nebula-orb nebula-orb-gold" data-depth="0.01"></div>
+      <div class="alliance-hq-photo-wrap">
+        <img
+          src="${skibidiBattleCityUrl}"
+          alt=""
+          class="alliance-hq-bg"
+          referrerpolicy="no-referrer"
+        />
+        <div class="alliance-hq-scrim"></div>
+      </div>
 
-      <div class="space-planet planet-saturn" data-depth="0.04">
-        <svg viewBox="0 0 180 120" class="planet-svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="saturnBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffd166" />
-              <stop offset="55%" stop-color="#f77f00" />
-              <stop offset="100%" stop-color="#d62828" />
-            </linearGradient>
-            <linearGradient id="saturnRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="rgba(255, 209, 102, 0.15)" />
-              <stop offset="50%" stop-color="rgba(0, 210, 255, 0.7)" />
-              <stop offset="100%" stop-color="rgba(255, 209, 102, 0.2)" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="90" cy="62" rx="76" ry="20" fill="none" stroke="url(#saturnRingGrad)" stroke-width="9" transform="rotate(-16 90 62)" opacity="0.55" />
-          <circle cx="90" cy="60" r="34" fill="url(#saturnBodyGrad)" stroke="#1b1438" stroke-width="3" />
-          <path d="M58 52 Q90 62 122 50" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="4" stroke-linecap="round" />
-          <path d="M62 69 Q90 78 118 67" fill="none" stroke="rgba(27,20,56,0.35)" stroke-width="4" stroke-linecap="round" />
-          <path d="M 18 82 A 76 20 0 0 0 162 42" fill="none" stroke="url(#saturnRingGrad)" stroke-width="7" stroke-linecap="round" transform="rotate(-16 90 62)" />
+      <!-- Reflectores aéreos barriendo el cielo urbano -->
+      <div class="city-searchlight beam-left"></div>
+      <div class="city-searchlight beam-right"></div>
+
+      <div class="nebula-orb nebula-orb-crimson" data-depth="0.015"></div>
+      <div class="nebula-orb nebula-orb-violet" data-depth="0.02"></div>
+      <div class="nebula-orb nebula-orb-signal" data-depth="0.01"></div>
+
+      <!-- Helicóptero Speakerman patrullando la ciudad -->
+      <div class="skibidi-helicopter" aria-hidden="true">
+        <svg viewBox="0 0 180 76" class="heli-svg">
+          <!-- Rotor principal -->
+          <rect class="heli-rotor" x="28" y="8" width="112" height="5" rx="2.5" fill="#cbd5e1" stroke="#07080c" stroke-width="2.5" />
+          <rect x="80" y="12" width="8" height="12" fill="#64748b" stroke="#07080c" stroke-width="2.5" />
+          <!-- Cola y estabilizador -->
+          <path d="M 106 30 L 166 26 L 172 16 L 176 34 L 106 40 Z" fill="#1e222e" stroke="#07080c" stroke-width="3.5" />
+          <circle cx="170" cy="24" r="6" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 3" />
+          <!-- Fuselaje blindado -->
+          <path d="M 42 24 L 110 24 Q 124 32 114 48 L 46 48 Q 30 42 42 24 Z" fill="#1e222e" stroke="#07080c" stroke-width="4" />
+          <path d="M 46 28 H 76 L 68 42 H 44 Z" fill="#38bdf8" stroke="#07080c" stroke-width="2.5" opacity="0.85" />
+          <!-- Parlante gigante montado bajo el helicóptero -->
+          <rect x="58" y="46" width="46" height="24" rx="5" fill="#11131b" stroke="#07080c" stroke-width="3.5" />
+          <circle cx="81" cy="58" r="8" fill="#1e222e" stroke="#ef4444" stroke-width="2.5" />
+          <circle cx="81" cy="58" r="2.5" fill="#ef4444" />
         </svg>
       </div>
 
-      <div class="space-planet planet-neptune" data-depth="0.02">
-        <svg viewBox="0 0 120 120" class="planet-svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="neptuneBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#00f5d4" />
-              <stop offset="55%" stop-color="#00bbf9" />
-              <stop offset="100%" stop-color="#7b2ff7" />
-            </linearGradient>
-          </defs>
-          <circle cx="60" cy="60" r="36" fill="url(#neptuneBodyGrad)" stroke="#121638" stroke-width="3" />
-          <circle cx="46" cy="46" r="7" fill="rgba(255, 255, 255, 0.25)" />
-          <circle cx="74" cy="70" r="9" fill="rgba(18, 22, 56, 0.28)" />
-          <circle cx="48" cy="74" r="5" fill="rgba(18, 22, 56, 0.22)" />
-          <circle cx="102" cy="28" r="7" fill="#ffda79" opacity="0.85" />
+      <!-- Dron Cámara de La Alianza escaneando los edificios -->
+      <div class="skibidi-cameo bg-cameo-camera-drone" aria-hidden="true">
+        <svg viewBox="0 0 130 90" class="cameo-svg">
+          <!-- Haz escáner azul -->
+          <polygon points="24,44 0,84 48,84" fill="#38bdf8" opacity="0.22" />
+          <!-- Turbinas laterales -->
+          <rect class="heli-rotor" x="18" y="14" width="38" height="4" rx="2" fill="#e2e8f0" stroke="#07080c" stroke-width="2" />
+          <rect class="heli-rotor" x="74" y="14" width="38" height="4" rx="2" fill="#e2e8f0" stroke="#07080c" stroke-width="2" />
+          <line x1="37" y1="18" x2="46" y2="30" stroke="#475569" stroke-width="4" />
+          <line x1="93" y1="18" x2="84" y2="30" stroke="#475569" stroke-width="4" />
+          <!-- Cuerpo CCTV del dron -->
+          <rect x="34" y="26" width="66" height="32" rx="7" fill="#cbd5e1" stroke="#07080c" stroke-width="4" />
+          <rect x="22" y="30" width="16" height="24" rx="4" fill="#181c28" stroke="#07080c" stroke-width="3.5" />
+          <circle cx="28" cy="42" r="6" fill="#38bdf8" stroke="#07080c" stroke-width="2" />
+          <circle cx="26" cy="40" r="2" fill="#ffffff" />
+          <circle cx="86" cy="36" r="3.5" fill="#ef4444" />
+        </svg>
+      </div>
+
+      <!-- Cámara CCTV Cameraman vigilando la base (Superior Izquierda) -->
+      <div class="alliance-cctv-cam" data-depth="0.025">
+        <svg viewBox="0 0 110 74" class="cctv-svg">
+          <rect x="0" y="14" width="16" height="40" rx="3" fill="#262c3d" stroke="#07080c" stroke-width="4" />
+          <path d="M 14 34 L 38 34 L 46 44" fill="none" stroke="#475569" stroke-width="7" stroke-linecap="round" />
+          <g class="cctv-head">
+            <rect x="34" y="20" width="60" height="32" rx="6" fill="#cbd5e1" stroke="#07080c" stroke-width="4" />
+            <rect x="38" y="24" width="42" height="10" rx="2" fill="#94a3b8" />
+            <rect x="88" y="24" width="14" height="24" rx="4" fill="#1e222e" stroke="#07080c" stroke-width="3.5" />
+            <circle cx="96" cy="36" r="5" fill="#38bdf8" />
+            <circle cx="46" cy="43" r="3.5" fill="#ef4444" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Torre de Parlantes Speakerman con franjas de precaución (Izquierda media) -->
+      <div class="alliance-rig rig-speaker-tower" data-depth="0.035">
+        <svg viewBox="0 0 156 232" class="rig-svg" aria-hidden="true">
+          <rect x="18" y="12" width="120" height="206" rx="12" fill="#141824" stroke="#07080c" stroke-width="5.5" />
+          <!-- Franja industrial de precaución amarilla/negra -->
+          <rect x="24" y="18" width="108" height="12" rx="3" fill="#eab308" stroke="#07080c" stroke-width="2.5" />
+          <path d="M 32 18 L 42 30 M 52 18 L 62 30 M 72 18 L 82 30 M 92 18 L 102 30 M 112 18 L 122 30" stroke="#07080c" stroke-width="5" />
+          <!-- Barras ecualizador rojo Speakerman -->
+          <rect x="30" y="38" width="96" height="20" rx="4" fill="#0b0e17" stroke="#07080c" stroke-width="3" />
+          <rect x="36" y="44" width="18" height="8" rx="1.5" fill="#ef4444" />
+          <rect x="59" y="44" width="26" height="8" rx="1.5" fill="#ef4444" opacity="0.75" />
+          <rect x="90" y="44" width="14" height="8" rx="1.5" fill="#ef4444" opacity="0.5" />
+          <rect x="108" y="44" width="12" height="8" rx="1.5" fill="#38bdf8" />
+          <!-- Upper Woofer -->
+          <circle cx="78" cy="102" r="34" fill="#0b0e17" stroke="#07080c" stroke-width="4.5" />
+          <circle cx="78" cy="102" r="26" fill="#1e2436" stroke="#ef4444" stroke-width="3" />
+          <circle cx="78" cy="102" r="10" fill="#111520" stroke="#07080c" stroke-width="3" />
+          <!-- Lower Woofer -->
+          <circle cx="78" cy="174" r="30" fill="#0b0e17" stroke="#07080c" stroke-width="4.5" />
+          <circle cx="78" cy="174" r="22" fill="#1e2436" stroke="#ef4444" stroke-width="3" />
+          <circle cx="78" cy="174" r="8" fill="#111520" stroke="#07080c" stroke-width="3" />
+        </svg>
+      </div>
+
+      <!-- Muro de Pantallas CRT TV Man con Radar Skibidi (Superior Derecha) -->
+      <div class="alliance-rig rig-crt-bank" data-depth="0.03">
+        <svg viewBox="0 0 176 220" class="rig-svg" aria-hidden="true">
+          <!-- Top CRT Monitor (TV Man smiling feed) -->
+          <rect x="20" y="14" width="136" height="86" rx="12" fill="#181c2b" stroke="#07080c" stroke-width="5.5" />
+          <rect x="32" y="26" width="90" height="62" rx="8" fill="#231242" stroke="#07080c" stroke-width="4" />
+          <path d="M 46 60 Q 77 78 108 60" fill="none" stroke="#d8b4fe" stroke-width="4" stroke-linecap="round" />
+          <circle cx="62" cy="48" r="4.5" fill="#f3e8ff" />
+          <circle cx="92" cy="48" r="4.5" fill="#f3e8ff" />
+          <circle cx="138" cy="44" r="6" fill="#334155" stroke="#07080c" stroke-width="3" />
+          <circle cx="138" cy="64" r="6" fill="#334155" stroke="#07080c" stroke-width="3" />
+          <!-- Bottom Left Monitor: Radar con silueta Skibidi Toilet -->
+          <rect x="12" y="114" width="76" height="82" rx="10" fill="#181c2b" stroke="#07080c" stroke-width="5" />
+          <rect x="22" y="124" width="56" height="62" rx="6" fill="#17102a" stroke="#a855f7" stroke-width="2.5" />
+          <rect x="34" y="156" width="32" height="18" rx="4" fill="#cbd5e1" stroke="#07080c" stroke-width="2" />
+          <rect x="52" y="142" width="12" height="16" rx="2" fill="#cbd5e1" stroke="#07080c" stroke-width="2" />
+          <circle cx="46" cy="144" r="9" fill="#fde68a" stroke="#07080c" stroke-width="2" />
+          <circle cx="43" cy="142" r="1.5" fill="#07080c" />
+          <circle cx="49" cy="142" r="1.5" fill="#07080c" />
+          <path d="M 42 148 Q 46 151 50 148" fill="none" stroke="#07080c" stroke-width="1.8" />
+          <!-- Bottom Right Monitor: Onda de frecuencia de La Alianza -->
+          <rect x="96" y="114" width="68" height="82" rx="10" fill="#181c2b" stroke="#07080c" stroke-width="5" />
+          <rect x="106" y="124" width="48" height="62" rx="6" fill="#101a2e" stroke="#38bdf8" stroke-width="2.5" />
+          <path d="M 112 156 L 120 144 L 128 166 L 136 142 L 144 158 L 150 156" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <!-- Cameo Personaje Alianza: Plungerman (Cameraman Élite) en la esquina inferior izquierda -->
+      <div class="skibidi-cameo bg-cameo-cameraman" data-depth="0.04">
+        <svg viewBox="0 0 180 210" class="cameo-svg" aria-hidden="true">
+          <!-- Traje negro y camisa blanca con corbata azul Cameraman -->
+          <path d="M 46 118 L 134 118 L 146 206 L 34 206 Z" fill="#181c28" stroke="#07080c" stroke-width="5.5" />
+          <polygon points="68,118 112,118 98,190 82,190" fill="#e2e8f0" stroke="#07080c" stroke-width="4" />
+          <polygon points="84,126 96,126 101,178 90,192 79,178" fill="#0284c7" stroke="#07080c" stroke-width="3.5" />
+          <!-- Destapacaños (Plunger) derecho levantado en pose heroica -->
+          <g transform="translate(148 112) rotate(18)">
+            <rect x="-4" y="0" width="8" height="72" rx="3" fill="#475569" stroke="#07080c" stroke-width="3.5" />
+            <path d="M -20 4 Q 0 -24 20 4 Z" fill="#dc2626" stroke="#07080c" stroke-width="4" />
+            <ellipse cx="0" cy="4" rx="20" ry="5" fill="#991b1b" stroke="#07080c" stroke-width="3" />
+          </g>
+          <!-- Destapacaños izquierdo -->
+          <g transform="translate(32 122) rotate(-22)">
+            <rect x="-4" y="0" width="8" height="68" rx="3" fill="#475569" stroke="#07080c" stroke-width="3.5" />
+            <path d="M -18 4 Q 0 -22 18 4 Z" fill="#dc2626" stroke="#07080c" stroke-width="4" />
+          </g>
+          <!-- Guantes negros -->
+          <circle cx="38" cy="164" r="12" fill="#0f1119" stroke="#07080c" stroke-width="4" />
+          <circle cx="144" cy="158" r="12" fill="#0f1119" stroke="#07080c" stroke-width="4" />
+          <!-- Cabeza CCTV Clásica de Cameraman -->
+          <rect x="78" y="96" width="24" height="24" rx="4" fill="#1e222e" stroke="#07080c" stroke-width="4" />
+          <rect x="44" y="42" width="96" height="58" rx="10" fill="#e2e8f0" stroke="#07080c" stroke-width="5.5" />
+          <rect x="52" y="50" width="66" height="14" rx="4" fill="#94a3b8" />
+          <!-- Lente azul brillante -->
+          <rect x="128" y="48" width="22" height="44" rx="6" fill="#181c28" stroke="#07080c" stroke-width="4.5" />
+          <circle cx="144" cy="70" r="13" fill="#0ea5e9" stroke="#07080c" stroke-width="4" />
+          <circle cx="146" cy="67" r="4.5" fill="#e0f2fe" />
+          <!-- Indicador rojo de grabación -->
+          <circle cx="62" cy="82" r="5" fill="#ef4444" stroke="#07080c" stroke-width="2" />
+        </svg>
+      </div>
+
+      <!-- Cameo Personaje Skibidi: G-Man Skibidi Toilet blindado con láseres (Inferior Derecha) -->
+      <div class="skibidi-cameo bg-cameo-skibidi" data-depth="0.045">
+        <svg viewBox="0 0 210 210" class="cameo-svg" aria-hidden="true">
+          <!-- Cañones láser laterales dorados -->
+          <rect x="10" y="114" width="38" height="22" rx="6" fill="#272c3c" stroke="#07080c" stroke-width="4.5" />
+          <circle cx="14" cy="125" r="7" fill="#fde047" stroke="#07080c" stroke-width="2.5" />
+          <rect x="162" y="114" width="38" height="22" rx="6" fill="#272c3c" stroke="#07080c" stroke-width="4.5" />
+          <circle cx="196" cy="125" r="7" fill="#fde047" stroke="#07080c" stroke-width="2.5" />
+          <!-- Rayos láser cómicos de energía -->
+          <line class="skibidi-laser-beam" x1="8" y1="125" x2="-36" y2="108" stroke="#fde047" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+          <!-- Tanque trasero blindado del inodoro -->
+          <rect x="116" y="68" width="52" height="72" rx="8" fill="#cbd5e1" stroke="#07080c" stroke-width="5.5" />
+          <rect x="112" y="62" width="60" height="14" rx="4" fill="#475569" stroke="#07080c" stroke-width="4" />
+          <rect x="158" y="84" width="14" height="6" rx="2" fill="#eab308" stroke="#07080c" stroke-width="2.5" />
+          <!-- Base de porcelana blindada -->
+          <path d="M 40 124 H 164 L 152 178 Q 102 194 52 178 Z" fill="#f1f5f9" stroke="#07080c" stroke-width="5.5" />
+          <rect x="64" y="176" width="76" height="24" rx="8" fill="#cbd5e1" stroke="#07080c" stroke-width="5" />
+          <ellipse cx="96" cy="124" rx="56" ry="14" fill="#94a3b8" stroke="#07080c" stroke-width="5" />
+          <!-- Cuello y cabeza graciosa tipo cómic con gafas oscuras (G-Toilet) -->
+          <rect x="80" y="88" width="32" height="36" rx="8" fill="#fcd34d" stroke="#07080c" stroke-width="4.5" />
+          <ellipse cx="96" cy="64" rx="32" ry="34" fill="#fde68a" stroke="#07080c" stroke-width="5.5" />
+          <!-- Cabello peinado estilo cómic -->
+          <path d="M 64 56 Q 74 24 102 28 Q 124 30 128 54 Q 112 42 96 44 Q 78 44 64 56 Z" fill="#334155" stroke="#07080c" stroke-width="4" />
+          <!-- Gafas oscuras tácticas con destello amarillo -->
+          <rect x="68" y="52" width="24" height="15" rx="4" fill="#0f172a" stroke="#07080c" stroke-width="3.5" />
+          <rect x="100" y="52" width="24" height="15" rx="4" fill="#0f172a" stroke="#07080c" stroke-width="3.5" />
+          <line x1="92" y1="58" x2="100" y2="58" stroke="#07080c" stroke-width="4" />
+          <circle cx="80" cy="59" r="3.5" fill="#fde047" />
+          <circle cx="112" cy="59" r="3.5" fill="#fde047" />
+          <!-- Sonrisa exagerada divertida de Skibidi -->
+          <path d="M 76 78 Q 96 96 116 78 Z" fill="#ffffff" stroke="#07080c" stroke-width="3.5" />
+          <line x1="84" y1="84" x2="108" y2="84" stroke="#07080c" stroke-width="2" />
         </svg>
       </div>
     `;
@@ -128,8 +278,8 @@ export function initSpaceParallax(sceneContainer: HTMLElement | null): () => voi
   };
 }
 
-function triggerRocketBoost(bridgeContainer: HTMLElement): void {
-  const rocket = bridgeContainer.querySelector<SVGElement | HTMLElement>('.bridge-rocket');
+function triggerPortalPulse(bridgeContainer: HTMLElement): void {
+  const portal = bridgeContainer.querySelector<SVGElement | HTMLElement>('.bridge-rocket');
   const toast = bridgeContainer.querySelector<HTMLElement>('.rocket-trail-toast');
 
   if (activeBoostTimer !== null) {
@@ -138,123 +288,126 @@ function triggerRocketBoost(bridgeContainer: HTMLElement): void {
   }
 
   bridgeContainer.classList.remove('is-boosting');
-  rocket?.classList.remove('rocket-boost');
+  portal?.classList.remove('rocket-boost');
   void bridgeContainer.offsetWidth;
 
   bridgeContainer.classList.add('is-boosting');
-  rocket?.classList.add('rocket-boost');
+  portal?.classList.add('rocket-boost');
   if (toast) {
-    toast.textContent = '🚀✨❤️ ¡Viajando a velocidad estelar!';
+    toast.textContent = '📺⚡🔊 ¡Teletransportando onda de cariño!';
   }
 
   playRocketBoostSound();
 
   activeBoostTimer = setTimeout(() => {
     bridgeContainer.classList.remove('is-boosting');
-    rocket?.classList.remove('rocket-boost');
+    portal?.classList.remove('rocket-boost');
     if (toast) {
-      toast.textContent = '🚀✨❤️ Toca el cohete para enviar cariño';
+      toast.textContent = 'Toca el portal para enviar una onda de cariño';
     }
     activeBoostTimer = null;
   }, 1400);
 }
 
 /**
- * Inicializa el puente interplanetario entre Colombia (Elliot) y España (Papá),
- * con trayectoria cósmica SVG, diferencia horaria y cohete interactivo.
+ * Inicializa el Portal Morado de TV Man con ondas sonoras de Speakerman
+ * conectando Colombia (Elliot) y España (Papá) con diferencia horaria en vivo.
  */
 export function initRocketBridge(bridgeContainer: HTMLElement | null): void {
   if (!bridgeContainer) return;
 
   bridgeContainer.innerHTML = `
-    <div class="bridge-card">
+    <div class="bridge-card alliance-portal-card">
       <div class="bridge-endpoints" aria-hidden="true">
         <span class="bridge-endpoint bridge-endpoint-co">🇨🇴 Bogotá</span>
+        <span class="bridge-meta-sep">·</span>
         <span class="bridge-diff-badge" id="bridge-diff-badge">+6 h</span>
+        <span class="bridge-meta-sep">·</span>
         <span class="bridge-endpoint bridge-endpoint-es">🇪🇸 Madrid</span>
       </div>
 
       <div class="bridge-stage" role="presentation">
-        <svg class="bridge-trajectory-svg" viewBox="0 0 240 110" aria-hidden="true">
+        <svg class="bridge-trajectory-svg" viewBox="0 0 240 124" aria-hidden="true">
           <defs>
-            <linearGradient id="bridgeArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ffb703" />
-              <stop offset="50%" stop-color="#00d2ff" />
-              <stop offset="100%" stop-color="#ff5252" />
+            <linearGradient id="allianceSignalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ef4444" />
+              <stop offset="50%" stop-color="#a855f7" />
+              <stop offset="100%" stop-color="#c084fc" />
             </linearGradient>
+            <radialGradient id="portalVortexGrad" cx="50%" cy="50%" r="52%">
+              <stop offset="0%" stop-color="#f3e8ff" />
+              <stop offset="32%" stop-color="#a855f7" />
+              <stop offset="72%" stop-color="#581c87" />
+              <stop offset="100%" stop-color="#0b0e17" stop-opacity="0" />
+            </radialGradient>
           </defs>
 
-          <!-- Arco luminoso de fondo -->
+          <!-- Línea de transmisión base -->
           <path
             class="bridge-arc-glow"
-            d="M 28 82 Q 120 14 212 82"
+            d="M 32 70 Q 120 26 208 70"
             fill="none"
-            stroke="url(#bridgeArcGrad)"
-            stroke-width="6"
+            stroke="url(#allianceSignalGrad)"
+            stroke-width="8"
             stroke-linecap="round"
             opacity="0.22"
           />
 
-          <!-- Ruta estelar punteada -->
+          <!-- Onda de energía discontinua -->
           <path
             class="bridge-arc-path"
-            d="M 28 82 Q 120 14 212 82"
+            d="M 32 70 Q 120 26 208 70"
             fill="none"
-            stroke="url(#bridgeArcGrad)"
-            stroke-width="3"
-            stroke-dasharray="6 6"
+            stroke="url(#allianceSignalGrad)"
+            stroke-width="3.5"
+            stroke-dasharray="8 6"
             stroke-linecap="round"
           />
 
-          <!-- Estrellas de ruta -->
-          <circle class="bridge-waypoint-star" cx="75" cy="52" r="2.5" fill="#fff" />
-          <circle class="bridge-waypoint-star" cx="120" cy="44" r="3" fill="#ffda79" />
-          <circle class="bridge-waypoint-star" cx="165" cy="52" r="2.5" fill="#fff" />
-
-          <!-- Planeta Colombia (Izquierda) -->
-          <g class="bridge-node bridge-node-co" transform="translate(28, 82)">
-            <circle r="14" fill="#00b4d8" stroke="#ffda79" stroke-width="2.5" />
-            <path d="M-7 -4 Q0 -9 6 -2 Q9 5 2 8 Q-6 7 -7 -4 Z" fill="#4caf50" />
+          <!-- Ondas sonoras emitidas desde Speakerman (Izquierda) -->
+          <g class="portal-sonic-rings" fill="none" stroke="#ef4444" stroke-linecap="round">
+            <path class="sonic-wave-1" d="M 52 54 Q 62 70 52 86" stroke-width="3.5" opacity="0.9" />
+            <path class="sonic-wave-2" d="M 64 46 Q 78 70 64 94" stroke-width="2.5" opacity="0.6" />
           </g>
 
-          <!-- Planeta España (Derecha) -->
-          <g class="bridge-node bridge-node-es" transform="translate(212, 82)">
-            <circle r="14" fill="#3a86ff" stroke="#ff5252" stroke-width="2.5" />
-            <path d="M-5 -6 Q4 -8 7 -1 Q4 7 -3 6 Q-8 2 -5 -6 Z" fill="#ffb703" />
+          <!-- Ondas de señal recibidas por TV Man (Derecha) -->
+          <g class="portal-tv-rings" fill="none" stroke="#c084fc" stroke-linecap="round">
+            <path class="sonic-wave-1" d="M 188 54 Q 178 70 188 86" stroke-width="3.5" opacity="0.9" />
+            <path class="sonic-wave-2" d="M 176 46 Q 162 70 176 94" stroke-width="2.5" opacity="0.6" />
           </g>
 
-          <!-- Nave espacial Chibi viajando entre mundos -->
-          <g class="bridge-rocket" transform="translate(120, 44)">
-            <g class="bridge-rocket-inner">
-              <!-- Llama propulsora -->
-              <path
-                class="rocket-flame"
-                d="M -22 0 Q -34 -6 -40 0 Q -34 6 -22 0 Z"
-                fill="#ffb703"
-              />
-              <path
-                class="rocket-flame-core"
-                d="M -20 0 Q -28 -3 -32 0 Q -28 3 -20 0 Z"
-                fill="#ff5252"
-              />
-              <!-- Aletas -->
-              <path d="M -14 -8 L -22 -16 L -8 -10 Z" fill="#e63946" stroke="#1b1438" stroke-width="2" />
-              <path d="M -14 8 L -22 16 L -8 10 Z" fill="#e63946" stroke="#1b1438" stroke-width="2" />
-              <!-- Fuselaje -->
-              <path
-                d="M -18 -9 Q 4 -14 22 0 Q 4 14 -18 9 Z"
-                fill="#ffffff"
-                stroke="#1b1438"
-                stroke-width="2.5"
-              />
-              <!-- Punta roja -->
-              <path
-                d="M 8 -7 Q 17 -4 22 0 Q 17 4 8 7 Z"
-                fill="#e63946"
-              />
-              <!-- Ventana celeste -->
-              <circle cx="-1" cy="0" r="5.5" fill="#00d2ff" stroke="#1b1438" stroke-width="2" />
-              <circle cx="-2.5" cy="-1.5" r="1.8" fill="#ffffff" />
+          <!-- Nodo Speakerman Bogotá (Izquierda) -->
+          <g class="bridge-node bridge-node-co" transform="translate(28, 70)">
+            <rect x="-16" y="-18" width="32" height="36" rx="7" fill="#181c2b" stroke="#07080c" stroke-width="3.5" />
+            <circle cx="0" cy="4" r="9" fill="#0b0e17" stroke="#ef4444" stroke-width="2.5" />
+            <circle cx="0" cy="4" r="3" fill="#ef4444" />
+            <rect x="-9" y="-12" width="18" height="4" rx="2" fill="#38bdf8" />
+          </g>
+
+          <!-- Nodo TV Man Madrid (Derecha) -->
+          <g class="bridge-node bridge-node-es" transform="translate(212, 70)">
+            <line x1="-6" y1="-16" x2="-12" y2="-24" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="6" y1="-16" x2="12" y2="-24" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" />
+            <rect x="-18" y="-16" width="36" height="32" rx="7" fill="#181c2b" stroke="#07080c" stroke-width="3.5" />
+            <rect x="-13" y="-11" width="26" height="22" rx="4" fill="#2e1065" stroke="#a855f7" stroke-width="2" />
+            <path d="M -7 2 Q 0 8 7 2" fill="none" stroke="#f3e8ff" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Portal Morado de Teletransporte TV Man (Centro) -->
+          <g class="bridge-rocket portal-vortex" transform="translate(120, 56)">
+            <g class="bridge-rocket-inner portal-vortex-inner">
+              <!-- Halo Violeta -->
+              <circle r="34" fill="url(#portalVortexGrad)" opacity="0.88" />
+              <!-- Anillos cómic de vórtice -->
+              <circle class="portal-ring-outer" r="28" fill="none" stroke="#c084fc" stroke-width="3.5" stroke-dasharray="14 8" />
+              <circle class="portal-ring-inner" r="19" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="9 6" />
+              <!-- Núcleo energético -->
+              <circle r="11" fill="#1b122e" stroke="#07080c" stroke-width="3" />
+              <path d="M -5 0 L 0 -6 L 5 0 L 0 6 Z" fill="#f3e8ff" />
+              <!-- Chispas cómic -->
+              <circle class="bridge-waypoint-star" cx="-24" cy="-22" r="2.8" fill="#fde047" />
+              <circle class="bridge-waypoint-star" cx="26" cy="-16" r="2.5" fill="#c084fc" />
+              <circle class="bridge-waypoint-star" cx="22" cy="24" r="2.8" fill="#ef4444" />
             </g>
           </g>
         </svg>
@@ -266,14 +419,13 @@ export function initRocketBridge(bridgeContainer: HTMLElement | null): void {
         type="button"
         class="rocket-boost-btn"
         id="rocket-boost-btn"
-        aria-label="Enviar cohete de cariño"
+        aria-label="Enviar abrazo por el portal de La Alianza"
       >
-        <span class="rocket-boost-btn-icon" aria-hidden="true">🚀</span>
-        <span class="rocket-boost-btn-text">Enviar cohete de cariño</span>
+        <span class="rocket-boost-btn-text">Enviar abrazo por portal</span>
       </button>
 
       <div class="rocket-trail-toast" id="rocket-trail-toast" aria-live="polite">
-        🚀✨❤️ Toca el cohete para enviar cariño
+        Toca el portal para enviar una onda de cariño
       </div>
     </div>
   `;
@@ -282,11 +434,11 @@ export function initRocketBridge(bridgeContainer: HTMLElement | null): void {
   const stage = bridgeContainer.querySelector<HTMLElement>('.bridge-stage');
 
   boostButton?.addEventListener('click', () => {
-    triggerRocketBoost(bridgeContainer);
+    triggerPortalPulse(bridgeContainer);
   });
 
   stage?.addEventListener('click', () => {
-    triggerRocketBoost(bridgeContainer);
+    triggerPortalPulse(bridgeContainer);
   });
 }
 

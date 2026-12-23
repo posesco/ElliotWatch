@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "Reloj Espacial de Elliot — PWA educativa e interactiva (Colombia / España)",
+  "description": "Base de La Alianza: Reloj dual interactivo de Elliot (Speakerman) y Papá (TV Man) — Colombia / España",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

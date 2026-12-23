@@ -117,4 +117,64 @@ describe('audio mute state and speech synthesis guards', () => {
       stopSpeaking();
     }).not.toThrow();
   });
+
+  it('speaks synchronously when synth is idle without triggering premature cancel and selects local Spanish voice', () => {
+    const cancelSpy = vi.fn();
+    const resumeSpy = vi.fn();
+    const speakSpy = vi.fn();
+
+    class MockUtterance {
+      text: string;
+      lang = '';
+      voice: SpeechSynthesisVoice | null = null;
+      volume = 1;
+      rate = 1;
+      pitch = 1;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    const fakeRemoteVoice = {
+      lang: 'es-ES',
+      localService: false,
+      name: 'Google español',
+    } as SpeechSynthesisVoice;
+    const fakeLocalVoice = {
+      lang: 'es-CO',
+      localService: true,
+      name: 'Local Español Colombia',
+    } as SpeechSynthesisVoice;
+
+    Object.defineProperty(globalThis, 'SpeechSynthesisUtterance', {
+      configurable: true,
+      writable: true,
+      value: MockUtterance,
+    });
+
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      writable: true,
+      value: {
+        speaking: false,
+        pending: false,
+        paused: false,
+        cancel: cancelSpy,
+        resume: resumeSpy,
+        speak: speakSpy,
+        getVoices: () => [fakeRemoteVoice, fakeLocalVoice],
+      },
+    });
+
+    setMuted(false);
+    speakClockStatus('En Colombia son las tres en punto de la tarde.');
+
+    expect(cancelSpy).not.toHaveBeenCalled();
+    expect(speakSpy).toHaveBeenCalledTimes(1);
+    const spokenUtterance = speakSpy.mock.calls[0]?.[0] as MockUtterance;
+    expect(spokenUtterance.voice).toBe(fakeLocalVoice);
+    expect(spokenUtterance.lang).toBe('es-CO');
+  });
 });

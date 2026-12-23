@@ -2,16 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as audio from '../audio';
 import {
   EMOTION_META,
+  EVOLUTION_META,
   cycleEmotion,
+  cycleEvolution,
   getCurrentEmotion,
+  getCurrentEvolution,
+  getStoredEvolution,
   handleAvatarInteraction,
+  handleEvolutionInteraction,
   loadAvatars,
   renderEmotionPicker,
+  renderEvolutionControls,
   setEmotion,
+  setEvolution,
   syncEmotionPickerState,
 } from '../avatars';
 import { CONFIG } from '../config';
-import type { ClockDOMElements, ClockPrefix, Emotion } from '../types';
+import type { ClockDOMElements, ClockPrefix, Emotion, EvolutionLevel } from '../types';
 
 function createMockClocks(): Record<ClockPrefix, ClockDOMElements> {
   const createClockElements = (prefix: ClockPrefix): ClockDOMElements => {
@@ -252,5 +259,67 @@ describe('handleAvatarInteraction & loadAvatars', () => {
     expect(esSvg).not.toBeNull();
     expect(coSvg?.getAttribute('aria-hidden')).toBe('true');
     expect(esSvg?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('character evolutions (Speakerman & TV Man)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    window.localStorage.clear();
+    document.body.classList.remove('titan-active');
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('cycles through all 3 evolutions, updates personLabel, toggles titan-active, and persists to localStorage', () => {
+    const evoSoundSpy = vi.spyOn(audio, 'playEvolutionSound').mockImplementation(() => {});
+    const clocks = createMockClocks();
+    const coLabel = document.createElement('div');
+    const coEvoSlot = document.createElement('div');
+    clocks.co.personLabel = coLabel;
+    clocks.co.evolutionSlot = coEvoSlot;
+    clocks.co.column?.appendChild(coEvoSlot);
+
+    const onSelect = vi.fn<(level: EvolutionLevel) => void>((lv) => {
+      handleEvolutionInteraction(clocks, 'co', lv);
+    });
+    const onCycle = vi.fn(() => {
+      handleEvolutionInteraction(clocks, 'co');
+    });
+
+    setEvolution(clocks, 'co', 1);
+    renderEvolutionControls(coEvoSlot, 'co', 1, onSelect, onCycle);
+
+    expect(coLabel.textContent).toBe('🇨🇴 Elliot · Speakerman');
+    expect(EVOLUTION_META.co[3].name).toBe('Titan Speakerman');
+    expect(EVOLUTION_META.es[3].name).toBe('Titan TV Man');
+
+    // Click main Evolucionar button: 1 -> 2 (Dark Speakerman)
+    const cycleBtn = coEvoSlot.querySelector<HTMLButtonElement>('.evo-cycle-btn');
+    cycleBtn?.click();
+    expect(getCurrentEvolution(clocks.co.column)).toBe(2);
+    expect(coLabel.textContent).toBe('🇨🇴 Elliot · Dark Speakerman');
+    expect(clocks.co.container?.classList.contains('evolution-surge')).toBe(true);
+    expect(getStoredEvolution('co')).toBe(2);
+    expect(evoSoundSpy).toHaveBeenCalledWith(2, 'co');
+
+    // Click direct Titan button: 2 -> 3 (Titan Speakerman)
+    const titanBtn = coEvoSlot.querySelector<HTMLButtonElement>('.evo-stage-btn[data-level="3"]');
+    titanBtn?.click();
+    expect(getCurrentEvolution(clocks.co.column)).toBe(3);
+    expect(coLabel.textContent).toBe('🇨🇴 Elliot · Titan Speakerman');
+    expect(document.body.classList.contains('titan-active')).toBe(true);
+    expect(getStoredEvolution('co')).toBe(3);
+
+    // Cycle wraps 3 -> 1
+    expect(cycleEvolution(clocks, 'co')).toBe(1);
+    expect(document.body.classList.contains('titan-active')).toBe(false);
+
+    vi.advanceTimersByTime(900);
+    expect(clocks.co.container?.classList.contains('evolution-surge')).toBe(false);
   });
 });

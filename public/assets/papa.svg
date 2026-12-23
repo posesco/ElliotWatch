@@ -1,104 +1,276 @@
-<svg class="chibi-astronaut" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+<svg class="chibi-astronaut alliance-avatar avatar-tvman" viewBox="0 0 560 540" xmlns="http://www.w3.org/2000/svg">
     <defs>
-        <radialGradient id="papa-shell" cx="30%" cy="20%" r="85%">
-            <stop stop-color="#a0e7fa"/><stop offset=".36" stop-color="#0077b6"/><stop offset=".8" stop-color="#082d58"/><stop offset="1" stop-color="#101d35"/>
+        <linearGradient id="tv-body-box" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3f4459"/>
+            <stop offset="48%" stop-color="#222533"/>
+            <stop offset="100%" stop-color="#0f1119"/>
+        </linearGradient>
+        <linearGradient id="tv-trench" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2a2e3e"/>
+            <stop offset="55%" stop-color="#141620"/>
+            <stop offset="100%" stop-color="#090a10"/>
+        </linearGradient>
+        <radialGradient id="tv-crt-dark" cx="50%" cy="46%" r="68%">
+            <stop offset="0%" stop-color="#2d174d"/>
+            <stop offset="58%" stop-color="#140d24"/>
+            <stop offset="100%" stop-color="#080610"/>
         </radialGradient>
-        <linearGradient id="papa-fabric" x1="0" y1="0" x2="1" y2=".65">
-            <stop stop-color="#a0e7fa"/><stop offset=".32" stop-color="#0077b6"/><stop offset="1" stop-color="#082d58"/>
-        </linearGradient>
-        <linearGradient id="papa-metal" x1="0" y1="0" x2=".8" y2="1">
-            <stop stop-color="#fff"/><stop offset=".24" stop-color="#c5dce9"/><stop offset=".52" stop-color="#506b83"/><stop offset=".73" stop-color="#d9e8f0"/><stop offset="1" stop-color="#30445d"/>
-        </linearGradient>
-        <radialGradient id="papa-glass" cx="35%" cy="18%" r="90%">
-            <stop stop-color="#396581"/><stop offset=".48" stop-color="#102c46"/><stop offset=".8" stop-color="#071323"/><stop offset="1" stop-color="#225c73"/>
+        <radialGradient id="tv-crt-redscreen" cx="50%" cy="50%" r="65%">
+            <stop offset="0%" stop-color="#dc2626"/>
+            <stop offset="60%" stop-color="#7f1d1d"/>
+            <stop offset="100%" stop-color="#1f090d"/>
         </radialGradient>
-        <linearGradient id="papa-reflection" x1="0" y1="0" x2=".8" y2="1">
-            <stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#a8ecff" stop-opacity="0"/>
+        <radialGradient id="tv-titan-core-grad" cx="50%" cy="50%" r="54%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="30%" stop-color="#e9d5ff"/>
+            <stop offset="66%" stop-color="#9333ea"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+        </radialGradient>
+        <linearGradient id="tv-sword-plasma" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#7e22ce"/>
+            <stop offset="45%" stop-color="#c084fc"/>
+            <stop offset="85%" stop-color="#f3e8ff"/>
+            <stop offset="100%" stop-color="#ffffff"/>
         </linearGradient>
+        <pattern id="tv-crt-scanlines" width="6" height="5" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="2.5" x2="6" y2="2.5" stroke="#c084fc" stroke-width="1" opacity="0.16"/>
+        </pattern>
     </defs>
-    <g class="chibi-master" stroke="none">
-        <!-- Life-support pack, padded limbs and contact shadows. -->
-        <g transform="translate(-23 -76) scale(1.09 1.23)">
-            <rect x="166" y="276" width="180" height="140" rx="26" fill="url(#papa-metal)" stroke="#20354e" stroke-width="3"/>
-            <rect x="155" y="305" width="19" height="69" rx="8" fill="#334960"/>
-            <rect x="338" y="305" width="19" height="69" rx="8" fill="#334960"/>
-            <path d="M341 297L356 267V244" fill="none" stroke="#97b6cb" stroke-width="5"/>
-            <circle cx="356" cy="242" r="6" fill="#89ffe0"/>
-            <rect x="192" y="389" width="55" height="65" rx="23" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
-            <rect x="265" y="389" width="55" height="65" rx="23" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
-            <path d="M201 411H239M273 411H311M201 419H239M273 419H311" stroke="#25334a" stroke-width="5"/>
-            <path d="M195 435Q219 426 243 438L247 458Q219 471 189 458Z M269 438Q294 426 318 435L324 458Q293 471 265 458Z" fill="url(#papa-metal)" stroke="#20354e" stroke-width="3"/>
-            <path d="M191 456Q219 463 246 456M267 456Q295 463 322 456" fill="none" stroke="#24374d" stroke-width="7"/>
-            <path d="M174 291Q144 278 133 306L119 347Q119 365 143 370Q161 371 170 345L188 313Z M338 291Q368 278 379 306L393 347Q393 365 369 370Q351 371 342 345L324 313Z" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
-            <path d="M126 334L163 346M124 342L160 354M349 346L386 334M352 354L388 342" stroke="#25334a" stroke-width="6"/>
-            <path d="M119 352Q137 347 156 363L152 381Q133 397 117 380Q109 369 119 352Z M393 352Q375 347 356 363L360 381Q379 397 395 380Q403 369 393 352Z" fill="url(#papa-metal)" stroke="#20354e" stroke-width="3"/>
-            <path d="M124 367L144 377M368 377L388 367" stroke="#617a90" stroke-width="3"/>
-            <path d="M184 289Q207 275 256 280Q305 275 328 289L338 370Q340 405 310 418Q256 430 202 418Q172 405 174 370Z" fill="url(#papa-fabric)" stroke="#263047" stroke-width="3"/>
-            <path d="M191 315L188 367Q184 395 206 402M320 316L324 366Q329 391 309 401" fill="none" stroke="#a0e7fa" stroke-width="2" stroke-opacity=".55"/>
-            <path d="M201 393Q256 407 311 393L309 411Q256 424 203 411Z" fill="#26384e"/>
-            <rect x="246" y="399" width="20" height="15" rx="3" fill="url(#papa-metal)"/>
-            <path d="M199 302L211 386M313 302L301 386" stroke="#1b2d43" stroke-width="10" stroke-opacity=".7"/>
-            <path d="M200 303L211 386M312 303L301 386" stroke="#bfd5de" stroke-width="3"/>
-            <ellipse cx="256" cy="292" rx="66" ry="22" fill="#17293b"/>
-            <ellipse cx="256" cy="286" rx="64" ry="18" fill="url(#papa-metal)"/>
-            <path d="M202 289Q256 309 310 289" fill="none" stroke="#7d9aac" stroke-width="3"/>
-            <!-- Recessed chest console, lit display and four tactile keys. -->
-            <rect x="211" y="314" width="90" height="69" rx="13" fill="#162c42" fill-opacity=".45"/>
-            <rect x="210" y="308" width="92" height="68" rx="12" fill="url(#papa-metal)" stroke="#274057" stroke-width="3"/>
-            <rect x="221" y="319" width="70" height="27" rx="5" fill="#0b253a"/>
-            <path d="M227 335H238L242 326L247 340L252 332H271" fill="none" stroke="#81f8dd" stroke-width="2"/>
-            <circle cx="281" cy="329" r="3" fill="#81f8dd"/>
-            <g class="panel-botones">
-                <rect x="221" y="353" width="12" height="9" rx="2" fill="#73dec8"/>
-                <rect x="239" y="353" width="12" height="9" rx="2" fill="#ff7c80"/>
-                <rect x="257" y="353" width="12" height="9" rx="2" fill="#ffe296"/>
-                <rect x="275" y="353" width="12" height="9" rx="2" fill="#93d7ff"/>
-            </g>
-            <path d="M217 314H221M291 314H295M217 369H221M291 369H295" stroke="#435d72" stroke-width="2"/>
-            <circle cx="185" cy="311" r="11" fill="#e6eef1" stroke="#3c596b" stroke-width="2"/>
-            <path d="M185 303L187 309L194 311L187 313L185 320L183 313L177 311L183 309Z" fill="#0077b6"/>
+
+    <g class="chibi-master">
+        <!-- Iconic Swirling Purple-Black TV Man Teleport Smoke Clouds behind Coat -->
+        <g class="tv-aura-group">
+            <circle cx="130" cy="370" r="34" fill="#1e1033" opacity="0.65"/>
+            <circle cx="106" cy="330" r="24" fill="#581c87" opacity="0.45"/>
+            <circle cx="430" cy="370" r="34" fill="#1e1033" opacity="0.65"/>
+            <circle cx="454" cy="330" r="24" fill="#581c87" opacity="0.45"/>
+            <path d="M 118 278 Q 92 222 122 172" fill="none" stroke="#a855f7" stroke-width="5.5" stroke-linecap="round" opacity="0.6"/>
+            <path d="M 442 278 Q 468 222 438 172" fill="none" stroke="#a855f7" stroke-width="5.5" stroke-linecap="round" opacity="0.6"/>
         </g>
-        <!-- Spherical enamel shell and a machined, inset visor seal. -->
-        <circle cx="256" cy="140" r="130" fill="url(#papa-shell)" stroke="#1b2c43" stroke-width="3"/>
-        <path d="M152 93Q168 27 248 22" fill="none" stroke="#a0e7fa" stroke-width="5" stroke-opacity=".7"/>
-        <path d="M366 160Q359 227 299 254" fill="none" stroke="#a4dbef" stroke-opacity=".2" stroke-width="3"/>
-        <ellipse cx="256" cy="145" rx="110" ry="87" fill="#131f33" fill-opacity=".55"/>
-        <ellipse cx="256" cy="140" rx="108" ry="83" fill="url(#papa-metal)" stroke="#1a2b40" stroke-width="3"/>
-        <ellipse cx="256" cy="140" rx="100" ry="75" fill="url(#papa-glass)" stroke="#0b1c2d" stroke-width="4"/>
-        <path d="M171 115Q178 72 252 72Q289 73 311 97Q233 75 171 115Z" fill="url(#papa-reflection)"/>
-        <path d="M165 145Q164 170 179 183" fill="none" stroke="#a8eeff" stroke-width="3" stroke-opacity=".4"/>
-        <path d="M278 206Q336 199 347 164" fill="none" stroke="#5bc7e4" stroke-width="2" stroke-opacity=".35"/>
-        <g fill="url(#papa-metal)" stroke="#263b53" stroke-width="2">
-            <rect x="121" y="127" width="16" height="37" rx="7"/>
-            <rect x="375" y="127" width="16" height="37" rx="7"/>
+
+        <!-- =================================================================
+             EVO 2 BACK LAYER: LARGE TV MAN (POLYCEPHALY)
+             (Iconic 4 Folding Side Blinding Projector TV Screens!)
+             ================================================================= -->
+        <g class="evo-layer evo-lv2">
+            <!-- Steel Articulated Mount Arms -->
+            <path d="M 140 166 L 94 140 M 140 202 L 94 226 M 420 166 L 466 140 M 420 202 L 466 226" stroke="#07080c" stroke-width="10"/>
+            <!-- Left Upper & Lower Projector TVs -->
+            <rect x="20" y="96" width="84" height="68" rx="10" fill="url(#tv-body-box)" stroke="#07080c" stroke-width="6"/>
+            <rect x="29" y="105" width="66" height="50" rx="6" fill="#3b0764" stroke="#e9d5ff" stroke-width="2.5"/>
+            <circle cx="62" cy="130" r="14" fill="#f3e8ff" opacity="0.9"/>
+            <rect x="20" y="182" width="84" height="68" rx="10" fill="url(#tv-body-box)" stroke="#07080c" stroke-width="6"/>
+            <rect x="29" y="191" width="66" height="50" rx="6" fill="#3b0764" stroke="#e9d5ff" stroke-width="2.5"/>
+            <circle cx="62" cy="216" r="14" fill="#f3e8ff" opacity="0.9"/>
+            <!-- Right Upper & Lower Projector TVs -->
+            <rect x="456" y="96" width="84" height="68" rx="10" fill="url(#tv-body-box)" stroke="#07080c" stroke-width="6"/>
+            <rect x="465" y="105" width="66" height="50" rx="6" fill="#3b0764" stroke="#e9d5ff" stroke-width="2.5"/>
+            <circle cx="498" cy="130" r="14" fill="#f3e8ff" opacity="0.9"/>
+            <rect x="456" y="182" width="84" height="68" rx="10" fill="url(#tv-body-box)" stroke="#07080c" stroke-width="6"/>
+            <rect x="465" y="191" width="66" height="50" rx="6" fill="#3b0764" stroke="#e9d5ff" stroke-width="2.5"/>
+            <circle cx="498" cy="216" r="14" fill="#f3e8ff" opacity="0.9"/>
         </g>
-        <path d="M127 137V153M383 137V153" stroke="#8bacbe" stroke-width="3"/>
-        <rect x="234" y="248" width="44" height="8" rx="4" fill="#20384e"/>
-        <path d="M241 252H251M259 252H270" stroke="#9ed4e1" stroke-width="2"/>
-        <g class="expresiones">
-            <path class="brow-sad" d="M215 115 L235 130 M275 130 L295 115" stroke="#fff" stroke-width="5" fill="none" />
-            <path class="brow-angry" d="M215 130 L235 115 M275 115 L295 130" stroke="#fff" stroke-width="5" fill="none" />
-            <path class="brow-surprise" d="M215 105 Q235 90 250 105 M262 105 Q277 90 292 105" stroke="#fff" stroke-width="4" fill="none" />
-            
-            <g class="ojos">
-                <g class="eye-lid"><circle cx="230" cy="145" r="10" fill="#e6fbff"/><circle cx="232" cy="146" r="6" fill="#49bad5"/><circle cx="233" cy="145" r="3" fill="#0d344e"/><circle cx="227" cy="141" r="3" fill="#fff"/></g>
-                <g class="eye-lid"><circle cx="282" cy="145" r="10" fill="#e6fbff"/><circle cx="284" cy="146" r="6" fill="#49bad5"/><circle cx="285" cy="145" r="3" fill="#0d344e"/><circle cx="279" cy="141" r="3" fill="#fff"/></g>
-                <circle class="eye-surprise" cx="230" cy="145" r="15" stroke="#fff" stroke-width="3" fill="none" />
-                <circle class="eye-surprise" cx="282" cy="145" r="15" stroke="#fff" stroke-width="3" fill="none" />
-                <path class="eye-static" style="display:none;" d="M220 145 Q230 155 240 145" stroke="#fff" stroke-width="6" fill="none" />
-                <path class="eye-static" style="display:none;" d="M272 145 Q282 155 292 145" stroke="#fff" stroke-width="6" fill="none" />
+
+        <!-- =================================================================
+             EVO 3 BACK LAYER: UPGRADED TITAN TV MAN
+             (Twin Giant Detachable Shoulder TVs with Emoticons + Back Claws)
+             ================================================================= -->
+        <g class="evo-layer evo-lv3">
+            <!-- Heavy Angled Detaining Claws behind Shoulders -->
+            <path d="M 184 282 L 72 204 L 98 294 Z" fill="#181b26" stroke="#07080c" stroke-width="6.5"/>
+            <path d="M 376 282 L 488 204 L 462 294 Z" fill="#181b26" stroke="#07080c" stroke-width="6.5"/>
+            <line x1="94" y1="224" x2="152" y2="268" stroke="#a855f7" stroke-width="4.5"/>
+            <line x1="466" y1="224" x2="408" y2="268" stroke="#a855f7" stroke-width="4.5"/>
+
+            <!-- Left Giant Detachable Shoulder TV (with expressive emoticon!) -->
+            <g class="titan-shoulder-tv">
+                <rect x="14" y="102" width="114" height="106" rx="14" fill="url(#tv-body-box)" stroke="#07080c" stroke-width="7"/>
+                <rect x="24" y="114" width="94" height="82" rx="9" fill="url(#tv-crt-dark)" stroke="#a855f7" stroke-width="3.5"/>
+                <rect x="24" y="114" width="94" height="82" rx="9" fill="url(#tv-crt-scanlines)"/>
+                <!-- Classic Shoulder TV Emoticon (^ ◡ ^) -->
+                <path d="M 40 148 L 52 138 L 62 148 M 80 148 L 90 138 L 102 148" fill="none" stroke="#f3e8ff" stroke-width="5"/>
+                <path d="M 52 168 Q 71 182 90 168" fill="none" stroke="#e9d5ff" stroke-width="5"/>
             </g>
 
-            <path class="mouth-happy" d="M236 180 Q256 195 276 180" stroke="#fff" stroke-width="5" fill="none" />
-            <path class="mouth-sad" d="M240 195 Q256 175 272 195" stroke="#fff" stroke-width="4" fill="none" />
-            <line class="mouth-angry" x1="240" y1="185" x2="272" y2="185" stroke="#fff" stroke-width="4" />
-            <path class="mouth-fear" d="M235 190 Q245 180 255 190 Q265 180 275 190" stroke="#fff" stroke-width="3" fill="none" />
-            <path class="mouth-asco" d="M235 195 Q245 180 275 185" stroke="#fff" stroke-width="4" fill="none" />
-            <circle class="mouth-sorpresa" cx="256" cy="190" r="12" stroke="#fff" stroke-width="4" fill="none" />
+            <!-- Right Giant Detachable Shoulder TV (with expressive emoticon!) -->
+            <g class="titan-shoulder-tv">
+                <rect x="432" y="102" width="114" height="106" rx="14" fill="url(#tv-body-box)" stroke="#07080c" stroke-width="7"/>
+                <rect x="442" y="114" width="94" height="82" rx="9" fill="url(#tv-crt-dark)" stroke="#a855f7" stroke-width="3.5"/>
+                <rect x="442" y="114" width="94" height="82" rx="9" fill="url(#tv-crt-scanlines)"/>
+                <path d="M 458 148 L 470 138 L 480 148 M 498 148 L 508 138 L 520 148" fill="none" stroke="#f3e8ff" stroke-width="5"/>
+                <path d="M 470 168 Q 489 182 508 168" fill="none" stroke="#e9d5ff" stroke-width="5"/>
+            </g>
+        </g>
+
+        <!-- =================================================================
+             BASE BODY: ORIGINAL TV MAN (LONG BLACK TRENCH COAT & POPPED COLLAR)
+             ================================================================= -->
+        <g class="avatar-body">
+            <!-- Boots & Legs -->
+            <rect x="218" y="422" width="48" height="60" rx="12" fill="#10121a" stroke="#07080c" stroke-width="6"/>
+            <rect x="294" y="422" width="48" height="60" rx="12" fill="#10121a" stroke="#07080c" stroke-width="6"/>
+            <path d="M 206 474 Q 240 466 268 476 L 268 500 Q 236 510 202 498 Z" fill="#1e2230" stroke="#07080c" stroke-width="6"/>
+            <path d="M 292 476 Q 320 466 354 474 L 358 498 Q 324 510 292 500 Z" fill="#1e2230" stroke="#07080c" stroke-width="6"/>
+            <path d="M 208 492 H 266 M 294 492 H 352" stroke="#a855f7" stroke-width="4.5"/>
+
+            <!-- Broad Trench Coat Shoulders & Arms -->
+            <path d="M 188 294 Q 138 302 134 374 Q 134 404 162 404 Q 184 404 194 360 Z" fill="url(#tv-trench)" stroke="#07080c" stroke-width="7"/>
+            <path d="M 372 294 Q 422 302 426 374 Q 426 404 398 404 Q 376 404 366 360 Z" fill="url(#tv-trench)" stroke="#07080c" stroke-width="7"/>
+            <!-- Black Tactical Gloves -->
+            <circle cx="154" cy="404" r="20" fill="#151824" stroke="#07080c" stroke-width="6"/>
+            <circle cx="406" cy="404" r="20" fill="#151824" stroke="#07080c" stroke-width="6"/>
+
+            <!-- Flowing Long Black Trench Coat -->
+            <path d="M 184 290 L 376 290 L 396 442 Q 280 462 164 442 Z" fill="url(#tv-trench)" stroke="#07080c" stroke-width="7.5"/>
+
+            <!-- Iconic Popped High Trench Coat Collar -->
+            <polygon points="212,262 246,294 202,306" fill="#232738" stroke="#07080c" stroke-width="5.5"/>
+            <polygon points="348,262 314,294 358,306" fill="#232738" stroke="#07080c" stroke-width="5.5"/>
+
+            <!-- Inner Dark Graphite Shirt & Classic Black/Violet Tie -->
+            <polygon points="236,290 324,290 302,426 258,426" fill="#282d40" stroke="#07080c" stroke-width="6"/>
+            <polygon points="269,306 291,306 286,322 274,322" fill="#0b0c12" stroke="#07080c" stroke-width="4"/>
+            <polygon points="274,322 286,322 295,396 280,414 265,396" fill="#140f24" stroke="#07080c" stroke-width="5"/>
+            <line x1="280" y1="330" x2="280" y2="398" stroke="#c084fc" stroke-width="3"/>
+
+            <!-- Trench Coat Lapels & Belt -->
+            <path d="M 236 290 L 208 350 L 242 358 L 258 426" fill="#1b1e2b" stroke="#07080c" stroke-width="6"/>
+            <path d="M 324 290 L 352 350 L 318 358 L 302 426" fill="#1b1e2b" stroke="#07080c" stroke-width="6"/>
+            <rect x="176" y="392" width="208" height="18" rx="4" fill="#0f1119" stroke="#07080c" stroke-width="5"/>
+            <rect x="266" y="388" width="28" height="26" rx="4" fill="#475569" stroke="#07080c" stroke-width="4"/>
+            <rect x="273" y="395" width="14" height="12" rx="2" fill="#a855f7"/>
+        </g>
+
+        <!-- =================================================================
+             EVO 2 FRONT GEAR: LARGE TV MAN ARMORED SHOULDERS
+             ================================================================= -->
+        <g class="evo-layer evo-lv2">
+            <path d="M 164 282 L 232 288 L 218 326 L 152 316 Z" fill="#2e1065" stroke="#07080c" stroke-width="6"/>
+            <path d="M 396 282 L 328 288 L 342 326 L 408 316 Z" fill="#2e1065" stroke="#07080c" stroke-width="6"/>
+            <line x1="168" y1="302" x2="216" y2="306" stroke="#e9d5ff" stroke-width="5"/>
+            <line x1="344" y1="306" x2="392" y2="302" stroke="#e9d5ff" stroke-width="5"/>
+        </g>
+
+        <!-- =================================================================
+             EVO 3 FRONT GEAR: UPGRADED TITAN TV MAN
+             (Massive Purple Core with 4 Metal Prongs + Belt TV + Purple Plasma Sword!)
+             ================================================================= -->
+        <g class="evo-layer evo-lv3">
+            <!-- Heavy Armored Titan Trench Shoulders -->
+            <path d="M 156 280 L 236 290 L 222 348 L 146 328 Z" fill="#202436" stroke="#07080c" stroke-width="6.5"/>
+            <path d="M 404 280 L 324 290 L 338 348 L 414 328 Z" fill="#202436" stroke="#07080c" stroke-width="6.5"/>
+            <path d="M 160 302 L 220 314 M 400 302 L 340 314" stroke="#a855f7" stroke-width="5.5"/>
+
+            <!-- ICONIC MASSIVE TITAN TV MAN PURPLE CHEST CORE WITH 4 METAL CLAW PRONGS -->
+            <g class="titan-core-pulse">
+                <rect x="226" y="314" width="108" height="72" rx="16" fill="#0f1119" stroke="#07080c" stroke-width="6.5"/>
+                <circle cx="280" cy="350" r="30" fill="url(#tv-titan-core-grad)" stroke="#f3e8ff" stroke-width="3.5"/>
+                <polygon points="280,326 293,350 280,374 267,350" fill="#ffffff" opacity="0.95"/>
+                <!-- Signature 4 Jagged Black/Steel Core Claws -->
+                <polygon points="224,316 254,328 246,342 224,332" fill="#64748b" stroke="#07080c" stroke-width="4"/>
+                <polygon points="224,384 254,372 246,358 224,368" fill="#64748b" stroke="#07080c" stroke-width="4"/>
+                <polygon points="336,316 306,328 314,342 336,332" fill="#64748b" stroke="#07080c" stroke-width="4"/>
+                <polygon points="336,384 306,372 314,358 336,368" fill="#64748b" stroke="#07080c" stroke-width="4"/>
+            </g>
+
+            <!-- Iconic Waist Belt Display TV -->
+            <rect x="242" y="388" width="76" height="36" rx="8" fill="#181c28" stroke="#07080c" stroke-width="5.5"/>
+            <rect x="250" y="395" width="60" height="22" rx="4" fill="#3b0764" stroke="#d8b4fe" stroke-width="2.5"/>
+            <path d="M 264 406 Q 280 414 296 406" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+
+            <!-- ICONIC MASSIVE GLOWING PURPLE PLASMA ENERGY BLADE (Right Forearm) -->
+            <g class="titan-energy-sword">
+                <rect x="396" y="360" width="34" height="48" rx="7" fill="#23283a" stroke="#07080c" stroke-width="5.5"/>
+                <polygon points="424,370 546,262 518,334 428,398" fill="url(#tv-sword-plasma)" stroke="#07080c" stroke-width="6"/>
+                <line x1="436" y1="378" x2="528" y2="288" stroke="#ffffff" stroke-width="5" opacity="0.95"/>
+            </g>
+        </g>
+
+        <!-- Neck Assembly -->
+        <rect x="256" y="264" width="48" height="30" rx="8" fill="#1e222e" stroke="#07080c" stroke-width="6"/>
+
+        <!-- =================================================================
+             AUTHENTIC ORIGINAL TV MAN HEAD: WIDE BULKY VINTAGE CRT + ICONIC EMOTICONS
+             ================================================================= -->
+        <g class="tvman-head">
+            <!-- Vintage Rabbit-Ear Antennas (Base & Lv2) -->
+            <line x1="248" y1="76" x2="200" y2="26" stroke="#07080c" stroke-width="10"/>
+            <line x1="248" y1="76" x2="200" y2="26" stroke="#94a3b8" stroke-width="4"/>
+            <line x1="312" y1="76" x2="360" y2="26" stroke="#07080c" stroke-width="10"/>
+            <line x1="312" y1="76" x2="360" y2="26" stroke="#94a3b8" stroke-width="4"/>
+            <circle cx="198" cy="24" r="8" fill="#c084fc" stroke="#07080c" stroke-width="4"/>
+            <circle cx="362" cy="24" r="8" fill="#c084fc" stroke="#07080c" stroke-width="4"/>
+            <rect x="236" y="60" width="88" height="18" rx="6" fill="#282c3c" stroke="#07080c" stroke-width="6"/>
+
+            <!-- Signature Titan TV Man Angular Armored Crown Prongs (Lv3) -->
+            <g class="evo-layer evo-lv3">
+                <polygon points="134,76 164,26 222,68 280,18 338,68 396,26 426,76" fill="#1c202e" stroke="#07080c" stroke-width="6.5"/>
+                <polygon points="262,60 280,30 298,60" fill="#a855f7" stroke="#07080c" stroke-width="3.5"/>
+            </g>
+
+            <!-- Wide Bulky Vintage CRT Steel Housing -->
+            <rect x="128" y="74" width="304" height="196" rx="20" fill="url(#tv-body-box)" stroke="#07080c" stroke-width="8"/>
+            <path d="M 148 86 H 412" stroke="#64748b" stroke-width="4" opacity="0.65"/>
+
+            <!-- Authentic Right Control Strip (Rotary Dials + Grille Vents) -->
+            <rect x="380" y="96" width="36" height="150" rx="7" fill="#141722" stroke="#07080c" stroke-width="5"/>
+            <circle cx="398" cy="122" r="10" fill="#475569" stroke="#07080c" stroke-width="4"/>
+            <line x1="398" y1="115" x2="404" y2="122" stroke="#f8fafc" stroke-width="3"/>
+            <circle cx="398" cy="154" r="10" fill="#475569" stroke="#07080c" stroke-width="4"/>
+            <line x1="392" y1="154" x2="402" y2="154" stroke="#f8fafc" stroke-width="3"/>
+            <line x1="388" y1="186" x2="408" y2="186" stroke="#64748b" stroke-width="3.5"/>
+            <line x1="388" y1="198" x2="408" y2="198" stroke="#64748b" stroke-width="3.5"/>
+            <line x1="388" y1="210" x2="408" y2="210" stroke="#64748b" stroke-width="3.5"/>
+            <circle cx="398" cy="230" r="5.5" fill="#a855f7"/>
+
+            <!-- Large Curved Classic CRT Glass Screen -->
+            <rect class="tv-crt-screen-base" x="146" y="94" width="222" height="154" rx="16" fill="url(#tv-crt-dark)" stroke="#07080c" stroke-width="7"/>
+            <!-- Red Screen Hypnotic Mode Layer (Activates on Ira / Angry!) -->
+            <rect class="tv-crt-redscreen-overlay" x="146" y="94" width="222" height="154" rx="16" fill="url(#tv-crt-redscreen)" opacity="0"/>
+            <rect x="146" y="94" width="222" height="154" rx="16" fill="url(#tv-crt-scanlines)"/>
+            <rect x="153" y="101" width="208" height="140" rx="11" fill="none" stroke="#a855f7" stroke-width="2.5" opacity="0.6"/>
+            <!-- Subtle CRT Glass Reflection -->
+            <path d="M 160 108 L 210 108 L 178 178 L 160 178 Z" fill="#ffffff" opacity="0.08"/>
+
+            <!-- ICONIC AUTHENTIC TV MAN GLOWING EMOTICON EXPRESSIONS -->
+            <g class="expresiones">
+                <!-- Eyebrows (Sharp Authentic Emoticon Style) -->
+                <path class="brow-sad" d="M 192 132 L 228 144 M 286 144 L 322 132" stroke="#e9d5ff" stroke-width="8" fill="none"/>
+                <path class="brow-angry" d="M 190 124 L 236 146 M 278 146 L 324 124" stroke="#ffffff" stroke-width="9" fill="none"/>
+                <path class="brow-surprise" d="M 192 126 Q 214 108 236 126 M 278 126 Q 300 108 322 126" stroke="#fde047" stroke-width="8" fill="none"/>
+
+                <!-- Iconic Glowing White/Violet CRT Eyes -->
+                <g class="ojos">
+                    <g class="eye-lid">
+                        <ellipse cx="216" cy="160" rx="14" ry="18" fill="#ffffff" stroke="#c084fc" stroke-width="3.5"/>
+                        <circle cx="212" cy="153" r="4.5" fill="#f3e8ff"/>
+                    </g>
+                    <g class="eye-lid">
+                        <ellipse cx="298" cy="160" rx="14" ry="18" fill="#ffffff" stroke="#c084fc" stroke-width="3.5"/>
+                        <circle cx="294" cy="153" r="4.5" fill="#f3e8ff"/>
+                    </g>
+                    <!-- Huge O_O Surprise CRT Eyes -->
+                    <circle class="eye-surprise" cx="216" cy="160" r="22" stroke="#fde047" stroke-width="7" fill="none"/>
+                    <circle class="eye-surprise" cx="298" cy="160" r="22" stroke="#fde047" stroke-width="7" fill="none"/>
+                    <!-- Iconic Sleeping CRT Emoticon (- -) -->
+                    <path class="eye-static" style="display:none;" d="M 196 162 Q 216 176 236 162" stroke="#d8b4fe" stroke-width="8" fill="none"/>
+                    <path class="eye-static" style="display:none;" d="M 278 162 Q 298 176 318 162" stroke="#d8b4fe" stroke-width="8" fill="none"/>
+                </g>
+
+                <!-- Iconic Glowing CRT Emoticon Mouths -->
+                <path class="mouth-happy" d="M 222 196 Q 257 228 292 196" stroke="#ffffff" stroke-width="9" fill="none"/>
+                <path class="mouth-sad" d="M 226 218 Q 257 192 288 218" stroke="#93c5fd" stroke-width="8" fill="none"/>
+                <path class="mouth-angry" d="M 222 206 L 239 194 L 257 206 L 275 194 L 292 206" stroke="#ffffff" stroke-width="8" fill="none"/>
+                <path class="mouth-fear" d="M 222 206 Q 239 192 257 206 Q 275 192 292 206" stroke="#e9d5ff" stroke-width="7.5" fill="none"/>
+                <path class="mouth-asco" d="M 224 214 Q 252 194 290 202" stroke="#a3e635" stroke-width="8" fill="none"/>
+                <circle class="mouth-sorpresa" cx="257" cy="206" r="17" stroke="#fde047" stroke-width="8" fill="none"/>
+            </g>
         </g>
     </g>
-    <g class="zzz-group" style="display:none;" fill="#e1f4ff" font-family="sans-serif" font-weight="bold">
-        <text x="390" y="130" font-size="32">Z</text>
-        <text x="422" y="93" font-size="43">Z</text>
+
+    <!-- Floating Comic Zzz for Sleep Mode -->
+    <g class="zzz-group" style="display:none;" fill="#e9d5ff" stroke="#07080c" stroke-width="3.5" font-family="sans-serif" font-weight="900">
+        <text x="430" y="106" font-size="38">Z</text>
+        <text x="468" y="68" font-size="48">Z</text>
     </g>
 </svg>

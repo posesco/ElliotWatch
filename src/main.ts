@@ -12,11 +12,17 @@ import {
 } from './audio';
 import {
   EMOTION_META,
+  getCharacterTitle,
   getCurrentEmotion,
+  getCurrentEvolution,
+  getStoredEvolution,
   handleAvatarInteraction,
+  handleEvolutionInteraction,
   loadAvatars,
   renderEmotionPicker,
+  renderEvolutionControls,
   setEmotion,
+  setEvolution,
   syncEmotionPickerState,
 } from './avatars';
 import { CONFIG } from './config';
@@ -26,10 +32,22 @@ import {
   initSpaceParallax,
   updateRocketBridgeTimeDiff,
 } from './space-scene';
-import { formatSpokenTimeEs, speakClockStatus, stopSpeaking } from './speech';
+import {
+  formatSpokenTimeEs,
+  initSpeech,
+  speakClockStatus,
+  stopSpeaking,
+} from './speech';
 import { createStars } from './stars';
 import { formatClockDisplay, getTimeByZone } from './time';
-import type { ClockDOMElements, ClockPrefix, Emotion, ScheduleConfig, ZonedTime } from './types';
+import type {
+  ClockDOMElements,
+  ClockPrefix,
+  Emotion,
+  EvolutionLevel,
+  ScheduleConfig,
+  ZonedTime,
+} from './types';
 
 let activeSpeakingTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -39,6 +57,8 @@ function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
     column: document.getElementById(`col-${prefix}`),
     container: document.querySelector<HTMLElement>(`#col-${prefix} .avatar-container`),
     emotionPickerSlot: document.getElementById(`emotions-${prefix}`),
+    evolutionSlot: document.getElementById(`evolution-${prefix}`),
+    personLabel: document.getElementById(`person-label-${prefix}`),
     card: document.getElementById(`card-${prefix}`),
     analogContainer,
     analogClock: analogContainer ? renderAnalogClockFace(analogContainer, prefix) : null,
@@ -100,12 +120,27 @@ function setupSoundToggle(clocks: Record<ClockPrefix, ClockDOMElements>): void {
   });
 }
 
+function adaptSpeechToEvolution(
+  prefix: ClockPrefix,
+  speechText: string,
+  level: EvolutionLevel,
+): string {
+  if (level === 1) return speechText;
+  const evolvedTitle = getCharacterTitle(prefix, level);
+  const baseTitle = prefix === 'co' ? 'Elliot Speakerman' : 'Papá TV Man';
+  if (speechText.includes(baseTitle)) {
+    return speechText.replace(baseTitle, evolvedTitle);
+  }
+  const shortName = prefix === 'co' ? 'Elliot' : 'Papá';
+  return speechText.replace(shortName, evolvedTitle);
+}
+
 function handleCardActivation(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   getSchedule: () => ScheduleConfig,
   prefix: ClockPrefix,
 ): void {
-  const { card } = clocks[prefix];
+  const { card, column } = clocks[prefix];
   if (!card) return;
 
   const pulseTargets = card.querySelectorAll<HTMLElement>(
@@ -117,32 +152,27 @@ function handleCardActivation(
     target.classList.add('zoom-pulse');
   }
 
-  playClockChime();
-
   const zoned = getTimeByZone(CONFIG.timezones[prefix]);
   const activity = getCurrentActivity(getSchedule(), prefix, zoned);
-  const spokenText = formatSpokenTimeEs(
-    prefix,
-    zoned.hours24,
-    zoned.minutes,
-    activity.speechText,
-  );
+  const evoLevel = getCurrentEvolution(column);
+  const evolvedSpeech = adaptSpeechToEvolution(prefix, activity.speechText, evoLevel);
+  const spokenText = formatSpokenTimeEs(prefix, zoned.hours24, zoned.minutes, evolvedSpeech);
 
   clearSpeakingState(clocks);
-  if (!isMuted()) {
-    card.classList.add('speaking');
-    activeSpeakingTimer = setTimeout(() => {
-      card.classList.remove('speaking');
-      activeSpeakingTimer = null;
-    }, 4500);
+
+  if (isMuted()) {
+    return;
   }
 
+  playClockChime();
+
+  card.classList.add('speaking');
+  activeSpeakingTimer = setTimeout(() => {
+    clearSpeakingState(clocks);
+  }, 9000);
+
   speakClockStatus(spokenText, () => {
-    if (activeSpeakingTimer !== null) {
-      clearTimeout(activeSpeakingTimer);
-      activeSpeakingTimer = null;
-    }
-    card.classList.remove('speaking');
+    clearSpeakingState(clocks);
   });
 }
 
@@ -153,7 +183,21 @@ function setupInteractions(
   const prefixes: ClockPrefix[] = ['co', 'es'];
 
   for (const prefix of prefixes) {
-    const { column, container, emotionPickerSlot, card } = clocks[prefix];
+    const { column, container, emotionPickerSlot, evolutionSlot, card } = clocks[prefix];
+
+    if (evolutionSlot) {
+      renderEvolutionControls(
+        evolutionSlot,
+        prefix,
+        getCurrentEvolution(container ?? column),
+        (selectedLevel) => {
+          handleEvolutionInteraction(clocks, prefix, selectedLevel);
+        },
+        () => {
+          handleEvolutionInteraction(clocks, prefix);
+        },
+      );
+    }
 
     if (emotionPickerSlot) {
       renderEmotionPicker(
@@ -218,22 +262,26 @@ export function formatCardAriaLabel(
   minutes: string,
   ampm: string,
   activityLabel: string,
+  evolutionLevel: EvolutionLevel = 1,
 ): string {
-  const personLocation = prefix === 'co' ? 'Elliot en Colombia' : 'Papá en España';
-  return `Reloj de ${personLocation}: ${hours}:${minutes} ${ampm}, ${activityLabel}. Toca para escuchar la hora en voz alta`;
+  const location = prefix === 'co' ? 'en Colombia' : 'en España';
+  const character = getCharacterTitle(prefix, evolutionLevel);
+  return `Reloj de ${character} ${location}: ${hours}:${minutes} ${ampm}, ${activityLabel}. Toca para escuchar la hora en voz alta`;
 }
 
 export function formatColumnAriaLabel(
   prefix: ClockPrefix,
   isAwake: boolean,
   emotion: Emotion,
+  evolutionLevel: EvolutionLevel = 1,
 ): string {
-  const personLocation = prefix === 'co' ? 'Elliot en Colombia' : 'Papá en España';
+  const location = prefix === 'co' ? 'en Colombia' : 'en España';
+  const character = getCharacterTitle(prefix, evolutionLevel);
   if (!isAwake) {
-    return `Reloj de ${personLocation} (durmiendo)`;
+    return `Reloj de ${character} ${location} (durmiendo)`;
   }
   const emotionLabel = EMOTION_META[emotion]?.label ?? emotion;
-  return `Reloj de ${personLocation} (despierto, ${emotionLabel})`;
+  return `Reloj de ${character} ${location} (despierto, ${emotionLabel})`;
 }
 
 function isReducedMotionPreferred(): boolean {
@@ -270,6 +318,7 @@ function updateClockUI(
     }
 
     const currentEmotion = getCurrentEmotion(clock.container ?? clock.column);
+    const currentEvo = getCurrentEvolution(clock.container ?? clock.column);
     if (!clock.container?.classList.contains('sleep-nuzzle')) {
       syncEmotionPickerState(clock.column, currentEmotion, !display.isAwake);
     }
@@ -277,12 +326,19 @@ function updateClockUI(
     updateAttributeIfChanged(
       clock.column,
       'aria-label',
-      formatColumnAriaLabel(prefix, display.isAwake, currentEmotion),
+      formatColumnAriaLabel(prefix, display.isAwake, currentEmotion, currentEvo),
     );
     updateAttributeIfChanged(
       clock.card,
       'aria-label',
-      formatCardAriaLabel(prefix, display.hours, display.minutes, display.ampm, activity.label),
+      formatCardAriaLabel(
+        prefix,
+        display.hours,
+        display.minutes,
+        display.ampm,
+        activity.label,
+        currentEvo,
+      ),
     );
   }
 
@@ -324,6 +380,8 @@ async function init(): Promise<void> {
 
   setEmotion(clocks, 'co', 'feliz');
   setEmotion(clocks, 'es', 'feliz');
+  setEvolution(clocks, 'co', getStoredEvolution('co'));
+  setEvolution(clocks, 'es', getStoredEvolution('es'));
 
   createStars(starsContainer, CONFIG.starsCount);
   initSpaceParallax(starsContainer);
@@ -332,6 +390,7 @@ async function init(): Promise<void> {
   const [, loadedSchedule] = await Promise.all([loadAvatars(clocks), loadSchedule()]);
   schedule = loadedSchedule;
 
+  initSpeech();
   setupSoundToggle(clocks);
   setupInteractions(clocks, () => schedule);
 

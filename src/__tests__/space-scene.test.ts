@@ -65,7 +65,7 @@ describe('space-scene — initSpaceParallax & initRocketBridge', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders nebula orbs and SVG planets in sceneContainer and updates parallax CSS variables on pointermove', () => {
+  it('renders Alliance Base backdrop, speaker tower, and CRT monitor bank in sceneContainer and updates parallax CSS variables on pointermove', () => {
     const scene = document.createElement('div');
     scene.id = 'stars';
     document.body.appendChild(scene);
@@ -76,9 +76,16 @@ describe('space-scene — initSpaceParallax & initRocketBridge', () => {
     const cleanup = initSpaceParallax(scene);
 
     expect(scene.querySelector('.space-backdrop-layer')).not.toBeNull();
+    expect(scene.querySelector('.alliance-hq-bg')).not.toBeNull();
     expect(scene.querySelectorAll('.nebula-orb').length).toBe(3);
-    expect(scene.querySelector('.planet-saturn svg')).not.toBeNull();
-    expect(scene.querySelector('.planet-neptune svg')).not.toBeNull();
+    expect(scene.querySelectorAll('.city-searchlight').length).toBe(2);
+    expect(scene.querySelector('.skibidi-helicopter svg')).not.toBeNull();
+    expect(scene.querySelector('.alliance-cctv-cam svg')).not.toBeNull();
+    expect(scene.querySelector('.rig-speaker-tower svg')).not.toBeNull();
+    expect(scene.querySelector('.rig-crt-bank svg')).not.toBeNull();
+    expect(scene.querySelector('.bg-cameo-cameraman svg')).not.toBeNull();
+    expect(scene.querySelector('.bg-cameo-skibidi svg')).not.toBeNull();
+    expect(scene.querySelector('.bg-cameo-camera-drone svg')).not.toBeNull();
 
     window.dispatchEvent(
       new MouseEvent('pointermove', {
@@ -93,7 +100,7 @@ describe('space-scene — initSpaceParallax & initRocketBridge', () => {
     cleanup();
   });
 
-  it('renders the Colombia-Spain rocket bridge, updates time diff, and triggers rocket boost on click', () => {
+  it('renders the Colombia-Spain TV Man teleport portal, updates time diff, and triggers portal surge on click', () => {
     const soundSpy = vi.spyOn(audio, 'playRocketBoostSound').mockImplementation(() => {});
     const bridge = document.createElement('div');
     bridge.id = 'space-bridge';
@@ -101,13 +108,13 @@ describe('space-scene — initSpaceParallax & initRocketBridge', () => {
 
     initRocketBridge(bridge);
 
-    const rocket = bridge.querySelector('.bridge-rocket');
+    const portal = bridge.querySelector('.bridge-rocket');
     const boostBtn = bridge.querySelector<HTMLButtonElement>('#rocket-boost-btn');
     const badge = bridge.querySelector('#bridge-diff-badge');
     const label = bridge.querySelector('#bridge-diff-label');
     const toast = bridge.querySelector('#rocket-trail-toast');
 
-    expect(rocket).not.toBeNull();
+    expect(portal).not.toBeNull();
     expect(boostBtn).not.toBeNull();
     expect(badge?.textContent).toBe('+6 h');
     expect(label?.textContent).toBe('6 horas de diferencia');
@@ -120,16 +127,16 @@ describe('space-scene — initSpaceParallax & initRocketBridge', () => {
     expect(badge?.textContent).toBe('+7 h');
     expect(label?.textContent).toBe('7 horas de diferencia');
 
-    // Trigger rocket boost
+    // Trigger teleport portal wave
     boostBtn?.click();
 
     expect(bridge.classList.contains('is-boosting')).toBe(true);
-    expect(rocket?.classList.contains('rocket-boost')).toBe(true);
-    expect(toast?.textContent).toContain('¡Viajando a velocidad estelar!');
+    expect(portal?.classList.contains('rocket-boost')).toBe(true);
+    expect(toast?.textContent).toContain('¡Teletransportando onda de cariño!');
     expect(soundSpy).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(1500);
     expect(bridge.classList.contains('is-boosting')).toBe(false);
-    expect(rocket?.classList.contains('rocket-boost')).toBe(false);
+    expect(portal?.classList.contains('rocket-boost')).toBe(false);
   });
 });

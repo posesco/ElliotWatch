@@ -90,7 +90,7 @@ describe('getCurrentActivity — Papá (es)', () => {
     expect(act.isAsleep).toBe(false);
   });
 
-  it('distinguishes Wednesday 10:00 (Trabajando 💻) vs Saturday 10:00 (De paseo y jugando 🚀)', () => {
+  it('distinguishes Wednesday 10:00 (Trabajando 💻) vs Saturday 10:00 (De paseo y jugando 📺)', () => {
     const wed = getCurrentActivity(DEFAULT_SCHEDULE, 'es', {
       hours24: 10,
       minutes: 0,
@@ -106,7 +106,7 @@ describe('getCurrentActivity — Papá (es)', () => {
       dayOfWeek: 6, // Saturday
     });
     expect(sat.label).toBe('De paseo y jugando');
-    expect(sat.icon).toBe('🚀');
+    expect(sat.icon).toBe('📺');
     expect(sat.isAsleep).toBe(false);
   });
 
@@ -183,7 +183,7 @@ describe('getCurrentActivity — Elliot (co)', () => {
     expect(act.isAsleep).toBe(false);
   });
 
-  it('distinguishes Tuesday 09:00 (En el cole estudiando 📚) vs Saturday 09:00 (Jugando 🚀)', () => {
+  it('distinguishes Tuesday 09:00 (En el cole estudiando 📚) vs Saturday 09:00 (Jugando 🔊)', () => {
     const tue = getCurrentActivity(DEFAULT_SCHEDULE, 'co', {
       hours24: 9,
       minutes: 0,
@@ -198,7 +198,7 @@ describe('getCurrentActivity — Elliot (co)', () => {
       dayOfWeek: 6, // Saturday
     });
     expect(sat.label).toBe('Jugando');
-    expect(sat.icon).toBe('🚀');
+    expect(sat.icon).toBe('🔊');
   });
 
   it('returns Almorzando 🍽️ at 13:15', () => {

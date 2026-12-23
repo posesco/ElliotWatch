@@ -2,6 +2,8 @@ export type ClockPrefix = 'co' | 'es';
 
 export type Emotion = 'feliz' | 'triste' | 'ira' | 'miedo' | 'asco' | 'sorpresa';
 
+export type EvolutionLevel = 1 | 2 | 3;
+
 export type DayFilter = 'all' | 'weekdays' | 'weekend';
 
 export interface ActivitySlot {
@@ -68,6 +70,8 @@ export interface ClockDOMElements {
   column: HTMLElement | null;
   container: HTMLElement | null;
   emotionPickerSlot?: HTMLElement | null;
+  evolutionSlot?: HTMLElement | null;
+  personLabel?: HTMLElement | null;
   card: HTMLElement | null;
   analogContainer: HTMLElement | null;
   analogClock: AnalogClockElements | null;

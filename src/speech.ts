@@ -117,27 +117,94 @@ export function formatSpokenTimeEs(
   return cleanActivity ? `${timeSentence}. ${cleanActivity}.` : `${timeSentence}.`;
 }
 
-function pickSpanishVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | null {
-  if (typeof synth.getVoices !== 'function') {
-    return null;
+let cachedVoices: SpeechSynthesisVoice[] = [];
+let activeUtterance: SpeechSynthesisUtterance | null = null;
+let pendingSpeakTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Indica si el navegador soporta síntesis de voz (Web Speech API).
+ */
+export function isSpeechSupported(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof SpeechSynthesisUtterance !== 'undefined'
+  );
+}
+
+function refreshVoices(): void {
+  if (!isSpeechSupported()) return;
+  try {
+    const synth = window.speechSynthesis;
+    if (typeof synth.getVoices === 'function') {
+      const voices = synth.getVoices();
+      if (Array.isArray(voices) && voices.length > 0) {
+        cachedVoices = voices;
+      }
+    }
+  } catch {
+    // Ignorar errores de carga de voces
   }
-  const voices = synth.getVoices();
+}
+
+/**
+ * Precarga las voces del navegador (Chrome y Edge las cargan de forma asíncrona).
+ */
+export function initSpeech(): void {
+  if (!isSpeechSupported()) return;
+  refreshVoices();
+  try {
+    const synth = window.speechSynthesis;
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', refreshVoices);
+    } else {
+      synth.onvoiceschanged = refreshVoices;
+    }
+  } catch {
+    // Ignorar navegadores que no permiten suscribirse a voiceschanged
+  }
+}
+
+function pickSpanishVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | null {
+  let voices = cachedVoices;
+  if (typeof synth.getVoices === 'function') {
+    const liveVoices = synth.getVoices();
+    if (Array.isArray(liveVoices) && liveVoices.length > 0) {
+      voices = liveVoices;
+      cachedVoices = liveVoices;
+    }
+  }
   if (!Array.isArray(voices) || voices.length === 0) {
     return null;
   }
 
-  return (
-    voices.find((v) => v.lang.toLowerCase().startsWith('es-co')) ??
-    voices.find((v) => v.lang.toLowerCase().startsWith('es-es')) ??
-    voices.find((v) => v.lang.toLowerCase().startsWith('es')) ??
-    null
+  // Priorizar voces locales en español (más fiables en iframes y sin latencia de red)
+  const localSpanish = voices.filter(
+    (v) => v.localService && v.lang.toLowerCase().startsWith('es'),
   );
+  const allSpanish = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
+
+  const pickByLocale = (list: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null =>
+    list.find((v) => v.lang.toLowerCase().startsWith('es-co')) ??
+    list.find((v) => v.lang.toLowerCase().startsWith('es-419')) ??
+    list.find((v) => v.lang.toLowerCase().startsWith('es-mx')) ??
+    list.find((v) => v.lang.toLowerCase().startsWith('es-es')) ??
+    list[0] ??
+    null;
+
+  return pickByLocale(localSpanish) ?? pickByLocale(allSpanish);
 }
 
 /**
  * Cancela cualquier locución en curso en el sintetizador de voz del navegador.
  */
 export function stopSpeaking(): void {
+  if (pendingSpeakTimer !== null) {
+    clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer = null;
+  }
+  activeUtterance = null;
+
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return;
   }
@@ -150,47 +217,85 @@ export function stopSpeaking(): void {
 
 /**
  * Pronuncia en voz alta el estado del reloj usando Web Speech API si el sonido está activo.
+ * Evita bugs conocidos de Chrome/iframes (cancelación inmediata, GC de utterances y cola pausada).
  */
 export function speakClockStatus(text: string, onEnd?: () => void): void {
-  if (
-    isMuted() ||
-    typeof window === 'undefined' ||
-    !('speechSynthesis' in window) ||
-    typeof SpeechSynthesisUtterance === 'undefined'
-  ) {
+  if (isMuted() || !isSpeechSupported()) {
     onEnd?.();
     return;
   }
 
+  let finished = false;
+  const finish = (): void => {
+    if (!finished) {
+      finished = true;
+      activeUtterance = null;
+      onEnd?.();
+    }
+  };
+
   try {
     const synth = window.speechSynthesis;
-    synth.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    const preferredVoice = pickSpanishVoice(synth);
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
-      utterance.lang = preferredVoice.lang;
-    } else {
-      utterance.lang = 'es-ES';
+    if (pendingSpeakTimer !== null) {
+      clearTimeout(pendingSpeakTimer);
+      pendingSpeakTimer = null;
     }
-    utterance.rate = 0.95;
-    utterance.pitch = 1.05;
 
-    if (onEnd) {
-      let called = false;
-      const finish = (): void => {
-        if (!called) {
-          called = true;
-          onEnd();
+    const queueUtterance = (usePreferredVoice: boolean): void => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      const preferredVoice = usePreferredVoice ? pickSpanishVoice(synth) : null;
+
+      if (preferredVoice) {
+        utterance.voice = preferredVoice;
+        utterance.lang = preferredVoice.lang;
+      } else {
+        utterance.lang = 'es-ES';
+      }
+      utterance.volume = 1;
+      utterance.rate = 0.96;
+      utterance.pitch = 1.04;
+
+      // Retener referencia fuerte para evitar que Chrome recolecte el objeto antes de terminar
+      activeUtterance = utterance;
+
+      utterance.onend = () => {
+        if (activeUtterance === utterance) {
+          finish();
         }
       };
-      utterance.onend = finish;
-      utterance.onerror = finish;
-    }
+      utterance.onerror = () => {
+        if (activeUtterance !== utterance) {
+          return;
+        }
+        // Si falló una voz específica (p. ej. voz remota bloqueada), reintentar una vez con voz por defecto del sistema
+        if (usePreferredVoice && preferredVoice) {
+          queueUtterance(false);
+          return;
+        }
+        finish();
+      };
 
-    synth.speak(utterance);
+      if (synth.paused && typeof synth.resume === 'function') {
+        synth.resume();
+      }
+      synth.speak(utterance);
+      if (synth.paused && typeof synth.resume === 'function') {
+        synth.resume();
+      }
+    };
+
+    // Solo cancelar si realmente hay una locución activa/pendiente (evita el bug de Chrome cancel+speak en el mismo tick)
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      pendingSpeakTimer = setTimeout(() => {
+        pendingSpeakTimer = null;
+        queueUtterance(true);
+      }, 60);
+    } else {
+      queueUtterance(true);
+    }
   } catch {
-    onEnd?.();
+    finish();
   }
 }

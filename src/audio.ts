@@ -1,4 +1,4 @@
-import type { Emotion } from './types';
+import type { ClockPrefix, Emotion, EvolutionLevel } from './types';
 
 export const MUTE_STORAGE_KEY = 'elliot-watch-muted';
 
@@ -124,7 +124,7 @@ function scheduleTone(ctx: AudioContext, options: ToneOptions): void {
 }
 
 /**
- * Reproduce un suave timbre espacial de dos notas al tocar una tarjeta de reloj.
+ * Reproduce un golpe de bajo Speakerman seguido de un timbre de señal CRT de La Alianza.
  */
 export function playClockChime(): void {
   if (isMuted()) return;
@@ -132,19 +132,29 @@ export function playClockChime(): void {
   if (!ctx) return;
 
   try {
+    // Speakerman sub-bass punch
     scheduleTone(ctx, {
-      frequency: 523.25, // C5
+      frequency: 135,
+      endFrequency: 58,
       startTimeOffset: 0,
       duration: 0.16,
+      type: 'triangle',
+      peakGain: 0.14,
+    });
+    // TV Man CRT crystal ping
+    scheduleTone(ctx, {
+      frequency: 587.33, // D5
+      startTimeOffset: 0.08,
+      duration: 0.14,
       type: 'sine',
-      peakGain: 0.12,
+      peakGain: 0.1,
     });
     scheduleTone(ctx, {
-      frequency: 783.99, // G5
-      startTimeOffset: 0.12,
-      duration: 0.28,
+      frequency: 880, // A5
+      startTimeOffset: 0.18,
+      duration: 0.24,
       type: 'triangle',
-      peakGain: 0.1,
+      peakGain: 0.09,
     });
   } catch {
     // Ignorar errores de audio en navegadores restringidos
@@ -152,7 +162,7 @@ export function playClockChime(): void {
 }
 
 /**
- * Reproduce un efecto de sonido sintetizado acorde a la emoción del avatar Chibi.
+ * Reproduce un efecto de sonido sintetizado estilo Speakerman / TV Man acorde a la emoción.
  */
 export function playEmotionSound(emotion: Emotion): void {
   if (isMuted()) return;
@@ -162,47 +172,133 @@ export function playEmotionSound(emotion: Emotion): void {
   try {
     switch (emotion) {
       case 'feliz':
-        scheduleTone(ctx, { frequency: 523.25, startTimeOffset: 0, duration: 0.1, type: 'triangle', peakGain: 0.1 });
-        scheduleTone(ctx, { frequency: 659.25, startTimeOffset: 0.08, duration: 0.1, type: 'triangle', peakGain: 0.1 });
-        scheduleTone(ctx, { frequency: 783.99, startTimeOffset: 0.16, duration: 0.18, type: 'triangle', peakGain: 0.12 });
-        break;
-      case 'triste':
+        // Speakerman upbeat bass groove + bright synth triad
         scheduleTone(ctx, {
-          frequency: 392.0,
-          endFrequency: 293.66,
+          frequency: 146.83,
+          endFrequency: 98.0,
           startTimeOffset: 0,
-          duration: 0.32,
-          type: 'sine',
-          peakGain: 0.09,
+          duration: 0.11,
+          type: 'triangle',
+          peakGain: 0.12,
         });
-        break;
-      case 'ira':
-        scheduleTone(ctx, { frequency: 164.81, startTimeOffset: 0, duration: 0.12, type: 'sawtooth', peakGain: 0.07 });
-        scheduleTone(ctx, { frequency: 146.83, startTimeOffset: 0.1, duration: 0.16, type: 'sawtooth', peakGain: 0.07 });
-        break;
-      case 'miedo':
-        scheduleTone(ctx, { frequency: 440, startTimeOffset: 0, duration: 0.07, type: 'sine', peakGain: 0.08 });
-        scheduleTone(ctx, { frequency: 466.16, startTimeOffset: 0.07, duration: 0.07, type: 'sine', peakGain: 0.08 });
-        scheduleTone(ctx, { frequency: 440, startTimeOffset: 0.14, duration: 0.12, type: 'sine', peakGain: 0.08 });
-        break;
-      case 'asco':
         scheduleTone(ctx, {
-          frequency: 349.23,
-          endFrequency: 220.0,
-          startTimeOffset: 0,
-          duration: 0.22,
+          frequency: 523.25,
+          startTimeOffset: 0.04,
+          duration: 0.09,
+          type: 'square',
+          peakGain: 0.06,
+        });
+        scheduleTone(ctx, {
+          frequency: 659.25,
+          startTimeOffset: 0.12,
+          duration: 0.09,
           type: 'triangle',
           peakGain: 0.09,
         });
+        scheduleTone(ctx, {
+          frequency: 783.99,
+          startTimeOffset: 0.2,
+          duration: 0.18,
+          type: 'triangle',
+          peakGain: 0.11,
+        });
+        break;
+      case 'triste':
+        // TV CRT power-down descending tone
+        scheduleTone(ctx, {
+          frequency: 420.0,
+          endFrequency: 180.0,
+          startTimeOffset: 0,
+          duration: 0.36,
+          type: 'sine',
+          peakGain: 0.09,
+        });
+        scheduleTone(ctx, {
+          frequency: 210.0,
+          endFrequency: 92.0,
+          startTimeOffset: 0.06,
+          duration: 0.3,
+          type: 'triangle',
+          peakGain: 0.07,
+        });
+        break;
+      case 'ira':
+        // Heavy Speakerman sonic bass rumble
+        scheduleTone(ctx, {
+          frequency: 138.59,
+          endFrequency: 73.42,
+          startTimeOffset: 0,
+          duration: 0.14,
+          type: 'sawtooth',
+          peakGain: 0.09,
+        });
+        scheduleTone(ctx, {
+          frequency: 123.47,
+          endFrequency: 65.41,
+          startTimeOffset: 0.11,
+          duration: 0.18,
+          type: 'sawtooth',
+          peakGain: 0.09,
+        });
+        break;
+      case 'miedo':
+        // CRT signal glitch / trembling transmission
+        scheduleTone(ctx, {
+          frequency: 466.16,
+          startTimeOffset: 0,
+          duration: 0.06,
+          type: 'square',
+          peakGain: 0.05,
+        });
+        scheduleTone(ctx, {
+          frequency: 523.25,
+          startTimeOffset: 0.06,
+          duration: 0.06,
+          type: 'square',
+          peakGain: 0.05,
+        });
+        scheduleTone(ctx, {
+          frequency: 440.0,
+          startTimeOffset: 0.12,
+          duration: 0.06,
+          type: 'square',
+          peakGain: 0.05,
+        });
+        scheduleTone(ctx, {
+          frequency: 493.88,
+          startTimeOffset: 0.18,
+          duration: 0.11,
+          type: 'sine',
+          peakGain: 0.07,
+        });
+        break;
+      case 'asco':
+        // Warped low speaker distortion sweep
+        scheduleTone(ctx, {
+          frequency: 290.0,
+          endFrequency: 135.0,
+          startTimeOffset: 0,
+          duration: 0.24,
+          type: 'sawtooth',
+          peakGain: 0.07,
+        });
         break;
       case 'sorpresa':
+        // Sharp Alliance alert sweep
         scheduleTone(ctx, {
-          frequency: 587.33,
-          endFrequency: 1046.5,
+          frequency: 440.0,
+          endFrequency: 1174.66,
           startTimeOffset: 0,
-          duration: 0.22,
+          duration: 0.2,
+          type: 'triangle',
+          peakGain: 0.11,
+        });
+        scheduleTone(ctx, {
+          frequency: 1567.98,
+          startTimeOffset: 0.16,
+          duration: 0.12,
           type: 'sine',
-          peakGain: 0.12,
+          peakGain: 0.08,
         });
         break;
     }
@@ -212,7 +308,7 @@ export function playEmotionSound(emotion: Emotion): void {
 }
 
 /**
- * Reproduce una nota de cuna muy suave cuando se interactúa con un avatar dormido.
+ * Reproduce un suave zumbido de reposo CRT / cuna cuando se toca un avatar dormido.
  */
 export function playSleepSound(): void {
   if (isMuted()) return;
@@ -221,10 +317,10 @@ export function playSleepSound(): void {
 
   try {
     scheduleTone(ctx, {
-      frequency: 329.63, // E4
-      endFrequency: 392.0, // G4
+      frequency: 293.66, // D4
+      endFrequency: 349.23, // F4
       startTimeOffset: 0,
-      duration: 0.35,
+      duration: 0.36,
       type: 'sine',
       peakGain: 0.05,
     });
@@ -234,7 +330,7 @@ export function playSleepSound(): void {
 }
 
 /**
- * Reproduce un clic sutil al reactivar el sonido desde el botón de cabecera.
+ * Reproduce un clic táctil de radio de La Alianza al reactivar el sonido.
  */
 export function playToggleSound(): void {
   if (isMuted()) return;
@@ -243,11 +339,18 @@ export function playToggleSound(): void {
 
   try {
     scheduleTone(ctx, {
-      frequency: 659.25, // E5
+      frequency: 698.46, // F5
       startTimeOffset: 0,
+      duration: 0.07,
+      type: 'triangle',
+      peakGain: 0.08,
+    });
+    scheduleTone(ctx, {
+      frequency: 1046.5, // C6
+      startTimeOffset: 0.06,
       duration: 0.09,
       type: 'sine',
-      peakGain: 0.08,
+      peakGain: 0.07,
     });
   } catch {
     // Ignorar errores de audio
@@ -255,7 +358,8 @@ export function playToggleSound(): void {
 }
 
 /**
- * Reproduce un efecto de propulsión espacial y destello estelar al lanzar el cohete entre Colombia y España.
+ * Reproduce el efecto combinado de Teletransporte Morado de TV Man + Bajo Speakerman
+ * al activar el portal entre Colombia y España.
  */
 export function playRocketBoostSound(): void {
   if (isMuted()) return;
@@ -263,25 +367,29 @@ export function playRocketBoostSound(): void {
   if (!ctx) return;
 
   try {
+    // Speakerman bass shockwave
     scheduleTone(ctx, {
-      frequency: 261.63, // C4
-      endFrequency: 783.99, // G5
+      frequency: 185,
+      endFrequency: 58,
       startTimeOffset: 0,
-      duration: 0.34,
+      duration: 0.28,
       type: 'triangle',
-      peakGain: 0.11,
+      peakGain: 0.15,
+    });
+    // TV Man purple teleport reverse-warp shimmer
+    scheduleTone(ctx, {
+      frequency: 220,
+      endFrequency: 987.77,
+      startTimeOffset: 0.06,
+      duration: 0.36,
+      type: 'sawtooth',
+      peakGain: 0.06,
     });
     scheduleTone(ctx, {
-      frequency: 1046.5, // C6
+      frequency: 659.25,
+      endFrequency: 1318.51,
       startTimeOffset: 0.24,
-      duration: 0.14,
-      type: 'sine',
-      peakGain: 0.09,
-    });
-    scheduleTone(ctx, {
-      frequency: 1318.51, // E6
-      startTimeOffset: 0.34,
-      duration: 0.22,
+      duration: 0.24,
       type: 'sine',
       peakGain: 0.1,
     });
@@ -290,3 +398,91 @@ export function playRocketBoostSound(): void {
   }
 }
 
+/**
+ * Reproduce un efecto de evolución / transformación épico según el nivel y personaje
+ * (Speakerman: pulso de bajo + cañón sónico; TV Man: carga CRT + acorde de energía violeta).
+ */
+export function playEvolutionSound(level: EvolutionLevel, prefix: ClockPrefix): void {
+  if (isMuted()) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  try {
+    if (level === 1) {
+      // Vuelta a forma base
+      scheduleTone(ctx, {
+        frequency: 523.25,
+        endFrequency: 261.63,
+        startTimeOffset: 0,
+        duration: 0.22,
+        type: 'triangle',
+        peakGain: 0.09,
+      });
+      return;
+    }
+
+    if (level === 2) {
+      // Evolución intermedia (Dark Speakerman / Large TV Man)
+      scheduleTone(ctx, {
+        frequency: prefix === 'co' ? 160 : 220,
+        endFrequency: prefix === 'co' ? 440 : 620,
+        startTimeOffset: 0,
+        duration: 0.26,
+        type: 'sawtooth',
+        peakGain: 0.08,
+      });
+      scheduleTone(ctx, {
+        frequency: 783.99,
+        startTimeOffset: 0.18,
+        duration: 0.2,
+        type: 'triangle',
+        peakGain: 0.11,
+      });
+      return;
+    }
+
+    // Nivel 3: ¡MODO TITÁN! (Titan Speakerman / Titan TV Man)
+    // Sub-bass Titan boom
+    scheduleTone(ctx, {
+      frequency: prefix === 'co' ? 130 : 110,
+      endFrequency: 48,
+      startTimeOffset: 0,
+      duration: 0.45,
+      type: 'sawtooth',
+      peakGain: 0.14,
+    });
+    // Rising core charge
+    scheduleTone(ctx, {
+      frequency: 220,
+      endFrequency: prefix === 'co' ? 880 : 1046.5,
+      startTimeOffset: 0.08,
+      duration: 0.36,
+      type: 'triangle',
+      peakGain: 0.11,
+    });
+    // Heroic Titan power chord
+    scheduleTone(ctx, {
+      frequency: 523.25,
+      startTimeOffset: 0.3,
+      duration: 0.34,
+      type: 'triangle',
+      peakGain: 0.1,
+    });
+    scheduleTone(ctx, {
+      frequency: 783.99,
+      startTimeOffset: 0.32,
+      duration: 0.36,
+      type: 'sine',
+      peakGain: 0.1,
+    });
+    scheduleTone(ctx, {
+      frequency: 1046.5,
+      startTimeOffset: 0.34,
+      duration: 0.38,
+      type: 'sine',
+      peakGain: 0.09,
+    });
+  } catch {
+    // Ignorar errores de audio
+  }
+}

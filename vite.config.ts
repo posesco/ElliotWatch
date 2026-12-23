@@ -9,11 +9,12 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['assets/elliot.svg', 'assets/papa.svg', 'assets/favicon.svg', 'schedule.json'],
       manifest: {
-        name: '🚀 Aventuras espaciales de Elliot',
-        short_name: 'ElliotWatch',
-        description: 'Reloj espacial interactivo para conectar los mundos de Elliot y su Papá.',
-        theme_color: '#00d2ff',
-        background_color: '#0f0c29',
+        name: 'Base de La Alianza: Elliot y Papá',
+        short_name: 'AlianzaReloj',
+        description:
+          'Reloj interactivo de La Alianza para conectar a Elliot (Speakerman en Colombia) y Papá (TV Man en España).',
+        theme_color: '#a855f7',
+        background_color: '#0b0e17',
         display: 'standalone',
         start_url: './index.html',
         icons: [
