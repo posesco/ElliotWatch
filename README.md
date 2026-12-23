@@ -1,30 +1,33 @@
-# 🚀 Reloj Espacial de Elliot (v2)
+# 🔊 Base de La Alianza: Elliot Speakerman y Papá TV Man 📺
 
-Aplicación web progresiva (PWA) educativa e interactiva diseñada para conectar los mundos de **Elliot** (Colombia) y su **Papá** (España), ayudando a Elliot a aprender a leer la hora analógica y digital mientras ve qué está haciendo su papá en tiempo real.
+Aplicación web progresiva (PWA) educativa e interactiva con temática **Skibidi Toilet** en estilo cómic urbano de alto contraste, diseñada para conectar a **Elliot (Speakerman en Colombia)** y su **Papá (TV Man en España)** ayudando a Elliot a leer la hora analógica y digital mientras ve qué está haciendo su papá en tiempo real.
 
-## ✨ Características Principales (v2)
+## ✨ Características Principales
 
 - **🌍 Doble Zona Horaria en Tiempo Real:** Visualización simultánea y sincronizada de Colombia (`America/Bogota`) y España (`Europe/Madrid`).
-- **🕰️ Reloj Analógico Educativo + Digital:** Esfera analógica SVG interactiva con números de horas (1–12), pistas de minutos (:00, :15, :30, :45) y agujas diferenciadas por color y grosor sincronizadas con el reloj digital.
-- **📅 Horario Diario de Actividades Configurable (`public/schedule.json`):** Muestra qué está haciendo Elliot y qué está haciendo Papá en cada franja del día (diferenciando días entre semana L–V y fines de semana, y soportando franjas nocturnas que cruzan la medianoche).
-- **🗣️ Lector de Voz en Español (Web Speech API) y Sonidos Espaciales (Web Audio API):**
-  - Al tocar la tarjeta de cualquiera de los relojes, la aplicación pronuncia en español natural la hora y la actividad actual (ej. *"En España son las tres y cuarto de la tarde. Papá está trabajando"*).
-  - Efectos de sonido sintetizados en tiempo real (sin archivos de audio pesados) para el reloj, cada emoción, el modo sueño y el cohete, con control global de silencio persistido en `localStorage`.
-- **👨‍🚀 Avatares Chibi Interactivos y Selector de Emociones:**
-  - Cicla o elige directamente entre 6 emociones (`feliz`, `triste`, `ira`, `miedo`, `asco`, `sorpresa`) con micro-animaciones, parpadeo natural (`chibi-blink`) cuando están despiertos y reacción suave de sueño (`sleep-nuzzle`) cuando están durmiendo.
-- **🪐 Escena Espacial Parallax y Puente Interplanetario (CO ↔ ES):**
-  - Fondo multicapa con estrellas, nebulosas y planetas (Saturno y Neptuno) con parallax suave.
-  - Puente espacial con cohete interactivo viajando entre Colombia y España que calcula la diferencia horaria exacta (+6 h / +7 h según horario de verano europeo) y despega a velocidad turbo al tocarlo.
+- **🕰️ Reloj Analógico Educativo + Digital:** Esfera analógica SVG con números de horas (1–12), pistas de minutos (`:00`, `:15`, `:30`, `:45`) y agujas diferenciadas por color y grosor sincronizadas con el reloj digital tabular.
+- **⚡ Personajes Interactivos con 3 Evoluciones (persistidas en `localStorage`):**
+  - **Elliot (Speakerman):** `Speakerman` → `Dark Speakerman` (jetpack, audífonos tácticos y cuchillos gemelos) → `Titan Speakerman` (cañones parlantes de hombro, núcleo rojo, alas jetpack y blásters de plasma).
+  - **Papá (TV Man):** `TV Man` → `Large TV Man` (4 pantallas proyectoras laterales) → `Titan TV Man` (TVs de hombro desmontables, núcleo púrpura con garras, TV de cinturón y espada de plasma).
+- **🎭 Selector de 6 Emociones y Modo Sueño:**
+  - Emociones interactivas (`feliz`, `triste`, `ira` con **Modo Pantalla Roja** en TV Man, `miedo`, `asco`, `sorpresa`), parpadeo natural y reacción suave de sueño (`sleep-nuzzle`) cuando están descansando.
+- **🏙️ Escenario Urbano de Batalla Skibidi y Portal de Teletransporte (CO ↔ ES):**
+  - Fondo multicapa con parallax inspirado en la ciudad en batalla de la serie: rascacielos, reflectores aéreos, Titan Cameraman en el horizonte, helicóptero Speakerman, dron cámara, torre de parlantes, muro CRT y cameos animados de **Plungerman (Cameraman)** y **G-Man Skibidi Toilet**.
+  - **Portal Morado de TV Man con ondas de Speakerman** que calcula la diferencia horaria exacta (`+6 h` / `+7 h` según horario de verano europeo) y envía ondas interactivas de cariño al tocarlo.
+- **🔊 Audio Sintetizado (Web Audio API) y Voz en Español (Web Speech API):**
+  - Efectos de sonido sintetizados estilo Speakerman y TV Man para el reloj, cada emoción, cada evolución (incluyendo acorde Titán), el modo sueño y el portal, con control global de silencio persistido en `localStorage`.
+  - Al tocar la tarjeta de cualquiera de los relojes se pronuncia en español natural la hora y la actividad del personaje.
+- **📅 Horario Diario Configurable (`public/schedule.json`):**
+  - Diferencia días entre semana (`weekdays`), fines de semana (`weekend`) y reglas generales (`all`), soportando franjas nocturnas que cruzan la medianoche.
 - **♿ Accesibilidad y Modo Nocturno Legible:**
-  - Contraste optimizado (WCAG AA) en modo `asleep` con estética nocturna suave que no deslumbra.
-  - Etiquetas `aria-label` dinámicas y soporte completo para `prefers-reduced-motion` y navegación por teclado.
+  - Contraste optimizado (WCAG AA) en modo `asleep`, etiquetas `aria-label` dinámicas, navegación por teclado y soporte completo para `prefers-reduced-motion`.
 
 ## 🛠️ Tech Stack
 
-- **Build & Bundler:** [Vite](https://vitejs.dev/)
-- **Lenguaje:** [TypeScript](https://www.typescriptlang.org/) (modo estricto)
-- **Testing:** [Vitest](https://vitest.dev/) + `jsdom`
-- **Calidad de Código:** ESLint 9 (Flat Config) + Prettier
+- **Build & Bundler:** [Vite 8](https://vitejs.dev/)
+- **Lenguaje:** [TypeScript 6](https://www.typescriptlang.org/) (modo estricto)
+- **Testing:** [Vitest 5](https://vitest.dev/) + `jsdom`
+- **Calidad de Código:** ESLint 10 (Flat Config) + Prettier
 - **PWA / Offline:** `vite-plugin-pwa` (Workbox Service Worker + Web App Manifest autogenerados)
 - **CI/CD:** GitHub Actions (`.github/workflows/deploy-pages.yml`) con verificación de tipos, linter, tests unitarios y despliegue automático a GitHub Pages.
 
@@ -53,7 +56,7 @@ Aplicación web progresiva (PWA) educativa e interactiva diseñada para conectar
 
 ## ⚙️ Cómo personalizar los horarios (`public/schedule.json`)
 
-Las actividades diarias de Elliot (`co`) y Papá (`es`) se configuran en el archivo estático `public/schedule.json` sin necesidad de modificar el código fuente. Cada bloque admite:
+Las actividades diarias de Elliot (`co`) y Papá (`es`) se configuran en `public/schedule.json` sin necesidad de modificar el código fuente. Cada bloque admite:
 
 ```json
 {
@@ -61,8 +64,8 @@ Las actividades diarias de Elliot (`co`) y Papá (`es`) se configuran en el arch
   "end": "13:00",
   "days": "weekdays",
   "icon": "📚",
-  "label": "En el cole estudiando",
-  "speechText": "Elliot está estudiando en el colegio",
+  "label": "Entrenando en la Academia",
+  "speechText": "Elliot Speakerman está entrenando en la academia",
   "isAsleep": false
 }
 ```
@@ -71,12 +74,16 @@ Las actividades diarias de Elliot (`co`) y Papá (`es`) se configuran en el arch
 - `days`: `"all"` (todos los días), `"weekdays"` (lunes a viernes) o `"weekend"` (sábado y domingo). Las reglas específicas (`weekdays` / `weekend`) tienen prioridad sobre `"all"`.
 - `icon`: Emoji mostrado en la insignia de actividad.
 - `label`: Texto visible en la tarjeta del reloj.
-- `speechText`: Frase natural que lee el sintetizador de voz en español.
+- `speechText`: Frase natural que lee el sintetizador de voz en español (se adapta automáticamente al título evolucionado del personaje).
 - `isAsleep`: `true` para activar el modo nocturno (`asleep`) del avatar y la tarjeta.
+
+## 🎨 Diseño de Personajes
+
+Consulta [`avatar.md`](avatar.md) para ver la arquitectura SVG, la paleta de colores, las 3 fases de evolución y los hooks de animación de Speakerman y TV Man.
 
 ## 📄 Licencia
 
 Este proyecto está bajo la licencia [MIT](LICENSE).
 
 ---
-*Desarrollado con ❤️ y mentalidad SRE para el futuro de Elliot.*
+*Hecho con ❤️ para Elliot · Base de La Alianza (Colombia ↔ España).*
