@@ -26,10 +26,19 @@ import {
   syncEmotionPickerState,
 } from './avatars';
 import { CONFIG } from './config';
+import { spawnAchievementBanner } from './particles';
+import {
+  getAllianceRank,
+  loadProgress,
+  setSelectedBackdrop,
+  subscribeAchievements,
+  subscribeProgress,
+} from './progression';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
 import {
   initRocketBridge,
   initSpaceParallax,
+  setSceneBackdrop,
   updateRocketBridgeTimeDiff,
 } from './space-scene';
 import {
@@ -40,6 +49,12 @@ import {
 } from './speech';
 import { createStars } from './stars';
 import { formatClockDisplay, getTimeByZone } from './time';
+import {
+  computeTogetherStatus,
+  getEffectiveDate,
+  initTimeMachineBar,
+  isTimeTraveling,
+} from './time-machine';
 import type {
   ClockDOMElements,
   ClockPrefix,
@@ -152,7 +167,7 @@ function handleCardActivation(
     target.classList.add('zoom-pulse');
   }
 
-  const zoned = getTimeByZone(CONFIG.timezones[prefix]);
+  const zoned = getTimeByZone(CONFIG.timezones[prefix], getEffectiveDate());
   const activity = getCurrentActivity(getSchedule(), prefix, zoned);
   const evoLevel = getCurrentEvolution(column);
   const evolvedSpeech = adaptSpeechToEvolution(prefix, activity.speechText, evoLevel);
@@ -296,9 +311,10 @@ function updateClockUI(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   schedule: ScheduleConfig,
   prefix: ClockPrefix,
+  effectiveNow: Date,
 ): ZonedTime {
   const timezone = CONFIG.timezones[prefix];
-  const zoned = getTimeByZone(timezone);
+  const zoned = getTimeByZone(timezone, effectiveNow);
   const activity = getCurrentActivity(schedule, prefix, zoned);
   const display = formatClockDisplay(zoned, activity.isAsleep);
   const clock = clocks[prefix];
@@ -359,18 +375,43 @@ function updateClockUI(
   return zoned;
 }
 
+function updateHudEnergyUI(): void {
+  const progress = loadProgress();
+  const rank = getAllianceRank(progress.energy);
+  const countEl = document.getElementById('hud-energy-count');
+  const rankEl = document.getElementById('hud-rank-label');
+  if (countEl) countEl.textContent = String(progress.energy);
+  if (rankEl) rankEl.textContent = rank.title;
+}
+
 function updateAllClocks(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   schedule: ScheduleConfig,
 ): void {
-  const coZoned = updateClockUI(clocks, schedule, 'co');
-  const esZoned = updateClockUI(clocks, schedule, 'es');
+  const effectiveNow = getEffectiveDate();
+  document.body.classList.toggle('time-travel-active', isTimeTraveling());
+
+  const coZoned = updateClockUI(clocks, schedule, 'co', effectiveNow);
+  const esZoned = updateClockUI(clocks, schedule, 'es', effectiveNow);
   updateRocketBridgeTimeDiff(coZoned, esZoned);
+
+  const together = computeTogetherStatus(schedule, coZoned, esZoned);
+  const badge = document.getElementById('together-status-badge');
+  const detail = document.getElementById('together-status-detail');
+  if (badge) {
+    if (badge.textContent !== together.badgeText) badge.textContent = together.badgeText;
+    badge.classList.toggle('is-together', together.bothAwake);
+    badge.classList.toggle('is-apart', !together.bothAwake);
+  }
+  if (detail && detail.textContent !== together.detailText) {
+    detail.textContent = together.detailText;
+  }
 }
 
 async function init(): Promise<void> {
   const starsContainer = document.getElementById('stars');
   const bridgeContainer = document.getElementById('space-bridge');
+  const timeMachineDock = document.getElementById('time-machine-dock');
   const clocks: Record<ClockPrefix, ClockDOMElements> = {
     co: getClockDOMElements('co'),
     es: getClockDOMElements('es'),
@@ -383,9 +424,25 @@ async function init(): Promise<void> {
   setEvolution(clocks, 'co', getStoredEvolution('co'));
   setEvolution(clocks, 'es', getStoredEvolution('es'));
 
+  updateHudEnergyUI();
+  subscribeProgress(() => updateHudEnergyUI());
+  subscribeAchievements((badge) => {
+    spawnAchievementBanner(badge.icon, badge.title);
+  });
+
   createStars(starsContainer, CONFIG.starsCount);
   initSpaceParallax(starsContainer);
+  const initialProgress = loadProgress();
+  setSceneBackdrop(starsContainer, initialProgress.selectedBackdrop);
   initRocketBridge(bridgeContainer);
+  initTimeMachineBar(timeMachineDock, {
+    initialBackdrop: initialProgress.selectedBackdrop,
+    onTimeChange: () => updateAllClocks(clocks, schedule),
+    onBackdropChange: (backdrop) => {
+      setSceneBackdrop(starsContainer, backdrop);
+      setSelectedBackdrop(backdrop);
+    },
+  });
 
   const [, loadedSchedule] = await Promise.all([loadAvatars(clocks), loadSchedule()]);
   schedule = loadedSchedule;

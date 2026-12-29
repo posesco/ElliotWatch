@@ -20,6 +20,7 @@
 <body>
 
     <div class="stars-container" id="stars" aria-hidden="true"></div>
+    <div class="battle-layer" id="battle-layer" aria-label="Invasores Skibidi interactivos"></div>
 
     <header class="alliance-header">
         <div class="header-brand-block">
@@ -27,12 +28,37 @@
             <p class="subtitle">Elliot Speakerman <span aria-hidden="true">·</span> Papá TV Man</p>
         </div>
         <div class="header-controls">
+            <button type="button" class="alliance-hud-btn hud-energy-btn" id="hud-energy-btn" aria-label="Ver rango, medallas y cuartel de La Alianza">
+                <span aria-hidden="true">⚡</span>
+                <span id="hud-energy-count">0</span>
+                <span class="hud-sep" aria-hidden="true">·</span>
+                <span id="hud-rank-label">Agente Novato</span>
+            </button>
+            <button type="button" class="alliance-hud-btn hud-wave-btn" id="start-wave-btn" aria-label="Activar oleada Skibidi para defender la base">
+                <span aria-hidden="true">🚨</span>
+                <span>Alerta Skibidi</span>
+            </button>
+            <button type="button" class="alliance-hud-btn hud-game-btn" id="open-clock-game-btn" aria-label="Abrir misión para aprender la hora">
+                <span aria-hidden="true">🎯</span>
+                <span>Misión Reloj</span>
+            </button>
+            <button type="button" class="alliance-hud-btn hud-beats-btn" id="open-soundboard-btn" aria-label="Abrir mesa de sonidos de Speakerman">
+                <span aria-hidden="true">🎹</span>
+                <span>Beats</span>
+            </button>
+            <button type="button" class="alliance-hud-btn hud-time-btn" id="toggle-time-machine-btn" aria-expanded="false" aria-controls="time-machine-dock" aria-label="Abrir simulador de tiempo y escenarios">
+                <span aria-hidden="true">⏳</span>
+                <span>Tiempo</span>
+            </button>
             <button type="button" class="sound-toggle-btn" id="sound-toggle" aria-pressed="false" aria-label="Silenciar sonidos y voz">
                 <span class="sound-toggle-icon" id="sound-toggle-icon" aria-hidden="true">🔊</span>
                 <span class="sound-toggle-label" id="sound-toggle-label">Sonido activo</span>
             </button>
         </div>
     </header>
+
+    <div class="wave-hud-slot" id="wave-hud-slot" hidden></div>
+    <section class="time-machine-dock" id="time-machine-dock" aria-label="Simulador de tiempo y escenarios de La Alianza" hidden></section>
 
     <main class="clocks-container">
 

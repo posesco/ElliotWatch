@@ -19,7 +19,7 @@
 
 ## Tasks
 
-- [ ] T1 — S1 — Route: direct inline — Core Alliance progression, achievements, comic FX, and audio SFX — Commit: pending
+- [x] T1 — S1 — Route: direct inline — Core Alliance progression, achievements, comic FX, and audio SFX — Commit: `4ea6929` (62/62 tests, typecheck, lint, build PASS)
 - [ ] T2 — S2 — Route: direct inline — Time simulator, 3-base backdrop switcher, and together scanner — Commit: pending
 - [ ] T3 — S3 — Route: direct inline — Portal transmissions, Speakerman/TV Man powers, and Alliance combo — Commit: pending
 - [ ] T4 — S4 — Route: direct inline — Interactive Alliance cameos and 25s Skibidi defense wave — Commit: pending

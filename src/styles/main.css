@@ -511,8 +511,357 @@ h1 {
 
 .header-controls {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  flex-shrink: 0;
+  gap: 8px;
+  flex-shrink: 1;
+}
+
+.alliance-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 3px solid var(--comic-ink);
+  background: var(--panel-surface);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--comic-ink);
+  transition:
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.alliance-hud-btn:hover {
+  transform: translate(-2px, -2px);
+  background: var(--panel-surface-hover);
+}
+
+.alliance-hud-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--comic-ink);
+}
+
+.alliance-hud-btn:focus-visible {
+  outline: 3px solid var(--clock-hour);
+  outline-offset: 3px;
+}
+
+.alliance-hud-btn.is-active {
+  background: #2b2310;
+  border-color: var(--clock-hour);
+  color: #fef08a;
+}
+
+.hud-energy-btn {
+  background: linear-gradient(135deg, #271a42, #1b2238);
+  color: #fde047;
+}
+
+.hud-wave-btn {
+  background: linear-gradient(135deg, #52141a, #2b1224);
+  color: #fecaca;
+}
+
+.hud-wave-btn:hover {
+  background: linear-gradient(135deg, #7f1d1d, #4c1d95);
+}
+
+.hud-game-btn {
+  background: linear-gradient(135deg, #10332b, #14223b);
+  color: #a7f3d0;
+}
+
+.hud-beats-btn {
+  background: linear-gradient(135deg, #3b174f, #22193c);
+  color: #e9d5ff;
+}
+
+.hud-sep {
+  opacity: 0.55;
+}
+
+/* Simulador Temporal + 3 Escenarios de La Alianza */
+.time-machine-dock {
+  width: 100%;
+  max-width: 1060px;
+  margin: 4px auto 12px;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.time-machine-dock[hidden] {
+  display: none;
+}
+
+.time-machine-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 3px solid var(--comic-ink);
+  background: rgba(20, 25, 39, 0.94);
+  box-shadow: 6px 6px 0 var(--comic-ink);
+}
+
+.time-machine-dock.is-traveling .time-machine-bar {
+  border-color: var(--clock-hour);
+}
+
+.time-machine-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.time-machine-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.time-machine-status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--comic-ink);
+  background: #1e293b;
+  color: var(--clock-minute);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.time-machine-dock.is-traveling .time-machine-status {
+  background: #422006;
+  color: #fde047;
+}
+
+.time-machine-reset-btn {
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--comic-ink);
+  background: var(--clock-hour);
+  color: #07080c;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--comic-ink);
+}
+
+.time-machine-reset-btn[hidden] {
+  display: none;
+}
+
+.time-machine-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.time-slider-edge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.time-machine-slider {
+  flex: 1;
+  accent-color: var(--tv-purple);
+  height: 10px;
+  cursor: pointer;
+}
+
+.time-machine-dock.is-traveling .time-machine-slider {
+  accent-color: var(--clock-hour);
+}
+
+.time-machine-bottom-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.time-machine-presets,
+.base-switcher-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.time-preset-btn,
+.base-switch-btn {
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 2px solid var(--comic-ink);
+  background: #1a2135;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--comic-ink);
+}
+
+.time-preset-btn.active,
+.base-switch-btn.active {
+  background: var(--tv-purple);
+  color: #fff;
+}
+
+body.time-travel-active .clock-card {
+  border-color: var(--clock-hour);
+}
+
+/* Capa global de efectos cómic */
+.effects-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.fx-particle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: fx-burst 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.fx-particle-emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.fx-particle-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 2px solid var(--comic-ink);
+  background: var(--color, #fbbf24);
+}
+
+.fx-particle-reduced {
+  font-size: 1.5rem;
+  animation: fx-reduced-fade 0.5s ease-out forwards;
+}
+
+@keyframes fx-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.55) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)))
+      scale(1.18) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes fx-reduced-fade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); }
+}
+
+.fx-floating-reward {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 3px solid var(--comic-ink);
+  background: #fde047;
+  color: #07080c;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 var(--comic-ink);
+  animation: fx-float-up 1.15s ease-out forwards;
+}
+
+@keyframes fx-float-up {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.7); }
+  22% { opacity: 1; transform: translate(-50%, -85%) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(1); }
+}
+
+.fx-achievement-toast {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 3px solid var(--comic-ink);
+  background: linear-gradient(135deg, #2e1065, #1e1b4b);
+  color: #fff;
+  box-shadow: 6px 6px 0 var(--comic-ink);
+  animation: achievement-slide 3.2s ease forwards;
+}
+
+.fx-achievement-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.fx-achievement-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fx-achievement-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #fde047;
+}
+
+.fx-achievement-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+@keyframes achievement-slide {
+  0% { opacity: 0; transform: translateX(40px); }
+  12%, 85% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(30px); }
+}
+
+.alliance-screen-shake {
+  animation: comic-screen-shake 0.38s ease-in-out;
+}
+
+@keyframes comic-screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 3px); }
+  40% { transform: translate(5px, -3px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(4px, 2px); }
 }
 
 .sound-toggle-btn {

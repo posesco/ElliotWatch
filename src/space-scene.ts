@@ -1,6 +1,62 @@
+import allianceHqUrl from './assets/images/alliance_hq_backdrop_1798024475755.jpg';
 import skibidiBattleCityUrl from './assets/images/skibidi_city_battleground_1798029277362.jpg';
+import skibidiOutpostUrl from './assets/images/skibidi_city_outpost_1798027786664.jpg';
 import { playRocketBoostSound } from './audio';
-import type { ZonedTime } from './types';
+import type { BackdropId, ZonedTime } from './types';
+
+export interface AllianceBackdropMeta {
+  id: BackdropId;
+  icon: string;
+  name: string;
+  description: string;
+  url: string;
+}
+
+export const ALLIANCE_BACKDROPS: ReadonlyArray<AllianceBackdropMeta> = [
+  {
+    id: 'battleground',
+    icon: '🏙️',
+    name: 'Ciudad en Batalla',
+    description: 'Zona urbana con Titan Cameraman y reflectores aéreos.',
+    url: skibidiBattleCityUrl,
+  },
+  {
+    id: 'hq',
+    icon: '🏛️',
+    name: 'Cuartel de La Alianza',
+    description: 'Base central de operaciones de Speakerman y TV Man.',
+    url: allianceHqUrl,
+  },
+  {
+    id: 'outpost',
+    icon: '🗼',
+    name: 'Puesto de Avanzada',
+    description: 'Torre táctica de vigilancia en las afueras de la ciudad.',
+    url: skibidiOutpostUrl,
+  },
+];
+
+export const ALLIANCE_BACKDROP_BY_ID: Readonly<Record<BackdropId, AllianceBackdropMeta>> = {
+  battleground: ALLIANCE_BACKDROPS[0]!,
+  hq: ALLIANCE_BACKDROPS[1]!,
+  outpost: ALLIANCE_BACKDROPS[2]!,
+};
+
+/**
+ * Cambia la imagen de fondo de la escena de La Alianza sin alterar el DOM del backdrop.
+ */
+export function setSceneBackdrop(
+  sceneContainer: HTMLElement | null,
+  backdropId: BackdropId,
+): void {
+  if (!sceneContainer) return;
+  const img = sceneContainer.querySelector<HTMLImageElement>('.alliance-hq-bg');
+  const meta = ALLIANCE_BACKDROP_BY_ID[backdropId] ?? ALLIANCE_BACKDROP_BY_ID.battleground;
+  if (img && img.getAttribute('src') !== meta.url) {
+    img.setAttribute('src', meta.url);
+    img.dataset.backdrop = meta.id;
+  }
+}
 
 let activeBoostTimer: ReturnType<typeof setTimeout> | null = null;
 
