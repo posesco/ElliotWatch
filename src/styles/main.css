@@ -1334,11 +1334,11 @@ body.time-travel-active .clock-card {
 
 .evolution-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 5px;
+  padding: 5px 7px;
   border-radius: 14px;
   background: var(--panel-surface);
   border: 3px solid var(--comic-ink);
@@ -1350,13 +1350,13 @@ body.time-travel-active .clock-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 9px;
   border: 2.5px solid var(--comic-ink);
   color: #ffffff;
   font-family: var(--font-body);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1400,14 +1400,14 @@ body.time-travel-active .clock-card {
 }
 
 .evo-stage-btn {
-  min-height: 40px;
-  padding: 6px 11px;
+  min-height: 36px;
+  padding: 5px 8px;
   border-radius: 8px;
   border: 1.5px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -2086,10 +2086,9 @@ body.time-travel-active .clock-card {
 }
 
 .asleep .clock-card {
-  background: #090c14 !important;
-  outline-color: rgba(148, 163, 184, 0.25) !important;
+  background: linear-gradient(180deg, #0d1221 0%, #090c16 100%) !important;
+  outline-color: rgba(148, 163, 184, 0.28) !important;
   box-shadow: 6px 6px 0 #040508;
-  transition: all 1.2s ease;
 }
 
 .asleep .clock-card .person-label,
@@ -2272,34 +2271,34 @@ body.time-travel-active .clock-card {
 /* 11-inch Tablet Landscape (~1180x820 CSS px): Zero-scroll cockpit */
 @media (min-width: 960px) and (max-height: 880px) {
   body {
-    padding: 8px 18px 8px;
+    padding: 8px 18px 6px;
   }
 
   .alliance-header {
-    padding: 2px 4px 8px;
+    padding: 2px 4px 6px;
   }
 
   .alliance-header h1 {
-    font-size: 1.5rem;
+    font-size: 1.46rem;
   }
 
   .alliance-header .subtitle {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 
   .clocks-container {
-    gap: 16px;
+    gap: 14px;
   }
 
   #col-co .avatar-container {
-    width: 170px;
-    height: 162px;
+    width: 158px;
+    height: 152px;
     margin-bottom: 4px;
   }
 
   #col-es .avatar-container {
-    width: 184px;
-    height: 172px;
+    width: 168px;
+    height: 156px;
     margin-bottom: 4px;
   }
 
@@ -2308,69 +2307,70 @@ body.time-travel-active .clock-card {
   }
 
   .clock-card {
-    padding: 14px 16px 12px;
+    padding: 12px 15px 11px;
   }
 
   .person-label {
-    font-size: 1.24rem;
+    font-size: 1.2rem;
   }
 
   .location-meta {
-    margin-bottom: 10px;
-    font-size: 0.84rem;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
   }
 
   .separator {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .analog-clock-svg {
-    width: 118px;
-    height: 118px;
+    width: 112px;
+    height: 112px;
   }
 
   .time-display {
-    font-size: 2.35rem;
+    font-size: 2.25rem;
   }
 
   .date-display {
-    font-size: 0.82rem;
-    margin: 6px 0 8px;
+    font-size: 0.8rem;
+    margin: 5px 0 7px;
   }
 
   .activity-badge {
-    padding: 7px 12px;
-    font-size: 0.86rem;
+    padding: 6px 12px;
+    font-size: 0.84rem;
   }
 
   .bridge-card {
     width: 262px;
     padding: 12px 14px;
-    gap: 8px;
+    gap: 7px;
   }
 
   .bridge-stage {
-    height: 98px;
+    height: 92px;
   }
 
   .footer {
-    margin-top: 8px;
+    margin-top: 6px;
     padding: 4px 0;
     font-size: 0.78rem;
   }
 }
 
-/* 11-inch Tablet Portrait (~768px - 959px, e.g. 820x1180): 2-Column Hero Cockpit + Full-Width Portal */
+/* 11-inch Tablet Portrait (~768px - 959px, e.g. 820x1180): 2-Column Hero Cockpit + Compact Full-Width Portal */
 @media (min-width: 680px) and (max-width: 959px) {
   body {
-    padding: 12px 16px 16px;
+    padding: 10px 14px 10px;
   }
 
   .alliance-header {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 10px;
+    gap: 8px;
+    padding-bottom: 8px;
   }
 
   .header-brand-block {
@@ -2380,10 +2380,10 @@ body.time-travel-active .clock-card {
   .clocks-container {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
     align-items: start;
     width: 100%;
-    max-width: 820px;
+    max-width: 800px;
   }
 
   .clock-column {
@@ -2393,20 +2393,85 @@ body.time-travel-active .clock-card {
 
   #col-co .avatar-container,
   #col-es .avatar-container {
-    width: 176px;
-    height: 168px;
+    width: 152px;
+    height: 146px;
+    margin-bottom: 4px;
+  }
+
+  .evolution-bar {
+    flex-wrap: wrap;
+    padding: 5px 6px;
+  }
+
+  .clock-card {
+    padding: 14px 14px 12px;
+  }
+
+  .analog-clock-svg {
+    width: 112px;
+    height: 112px;
+  }
+
+  .time-display {
+    font-size: 2.2rem;
   }
 
   .space-bridge {
     grid-column: 1 / -1;
     width: 100%;
-    max-width: 640px;
+    max-width: 780px;
     margin: 0 auto;
     order: 3;
   }
 
   .bridge-card {
     width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 16px;
+  }
+
+  .bridge-endpoints,
+  .together-status-box {
+    grid-column: 1;
+  }
+
+  .bridge-stage {
+    grid-column: 1;
+    height: 88px;
+    overflow: hidden;
+  }
+
+  .bridge-stage .bridge-trajectory-svg {
+    width: auto;
+    height: 88px;
+    max-width: 100%;
+  }
+
+  .bridge-diff-label {
+    display: none;
+  }
+
+  .bridge-direction-btn,
+  .portal-payload-picker,
+  .rocket-boost-btn,
+  .rocket-trail-toast {
+    grid-column: 2;
+  }
+
+  .bridge-endpoints { grid-row: 1; }
+  .together-status-box { grid-row: 2; }
+  .bridge-stage { grid-row: 3 / span 2; }
+  .bridge-direction-btn { grid-row: 1; justify-self: center; }
+  .portal-payload-picker { grid-row: 2; }
+  .rocket-boost-btn { grid-row: 3; }
+  .rocket-trail-toast { grid-row: 4; }
+
+  .footer {
+    margin-top: 8px;
+    padding: 6px 0;
   }
 
   .alliance-radar-strip {
@@ -2638,17 +2703,18 @@ body.time-travel-active .clock-card {
 
 /* Botón de poder especial por héroe */
 .hero-power-btn {
-  min-height: 44px;
-  padding: 7px 13px;
-  border-radius: 10px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 9px;
   border: 2.5px solid var(--comic-ink);
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: #fff;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
+  flex-shrink: 0;
   box-shadow: 3px 3px 0 var(--comic-ink);
   transition: transform 0.14s ease, filter 0.14s ease;
 }
