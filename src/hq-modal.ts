@@ -1,5 +1,12 @@
-import { playToggleSound } from './audio';
-import { ACHIEVEMENTS, getAllianceRank, loadProgress } from './progression';
+import { playCameoSound, playToggleSound } from './audio';
+import { vibrateTap } from './haptics';
+import { getElementCenter, spawnComicBurst, spawnShockwave } from './particles';
+import {
+  ACHIEVEMENTS,
+  ALLIANCE_ALLIES,
+  getAllianceRank,
+  loadProgress,
+} from './progression';
 import { ALLIANCE_BACKDROPS } from './space-scene';
 import type { BackdropId } from './types';
 
@@ -8,8 +15,8 @@ export interface HqModalOptions {
 }
 
 /**
- * Inicializa el modal "Cuartel de La Alianza" con rango, estadísticas,
- * selector visual de los 3 escenarios reales y vitrina de 6 medallas.
+ * Inicializa el modal "Cuartel de La Alianza" con rango, Escuadrón @skibidi desbloqueable,
+ * selector visual de los 3 escenarios WebP y vitrina de medallas.
  */
 export function initHqModal(
   modalRoot: HTMLElement | null,
@@ -30,6 +37,14 @@ export function initHqModal(
 
         <div class="hq-profile-card" id="hq-profile-card"></div>
 
+        <section class="hq-section" aria-label="Escuadrón de La Alianza desbloqueable">
+          <div class="hq-section-head">
+            <h3 class="hq-section-title">🛡️ Escuadrón de La Alianza</h3>
+            <span class="hq-ally-quote" id="hq-ally-quote" aria-live="polite">Toca un aliado desbloqueado para saludarlo</span>
+          </div>
+          <div class="hq-allies-grid" id="hq-allies-grid"></div>
+        </section>
+
         <section class="hq-section" aria-label="Escenarios de la base">
           <h3 class="hq-section-title">🏙️ Escenarios de La Alianza</h3>
           <div class="hq-bases-grid" id="hq-bases-grid"></div>
@@ -46,6 +61,8 @@ export function initHqModal(
   modalRoot.hidden = true;
 
   const profileEl = modalRoot.querySelector<HTMLElement>('#hq-profile-card')!;
+  const alliesEl = modalRoot.querySelector<HTMLElement>('#hq-allies-grid')!;
+  const allyQuoteEl = modalRoot.querySelector<HTMLElement>('#hq-ally-quote')!;
   const basesEl = modalRoot.querySelector<HTMLElement>('#hq-bases-grid')!;
   const badgesEl = modalRoot.querySelector<HTMLElement>('#hq-badges-grid')!;
 
@@ -84,12 +101,44 @@ export function initHqModal(
       </div>
       <div class="hq-stats-row">
         <span>📡 Portales: <strong>${progress.stats.portalsSent}</strong></span>
-        <span>🚽 Skibidis: <strong>${progress.stats.skibidisFlushed}</strong></span>
-        <span>🏆 Récord oleada: <strong>${progress.stats.bestWaveScore}</strong></span>
+        <span>🚽 Invasores: <strong>${progress.stats.skibidisFlushed}</strong></span>
+        <span>👑 Jefes: <strong>${progress.stats.bossesDefeated}</strong></span>
+        <span>🏆 Récord: <strong>${progress.stats.bestWaveScore}</strong></span>
         <span>🎯 Relojes: <strong>${progress.stats.clockSolved}</strong></span>
         <span>⚡ Combos: <strong>${progress.stats.combosTriggered}</strong></span>
       </div>
     `;
+
+    alliesEl.innerHTML = '';
+    for (const ally of ALLIANCE_ALLIES) {
+      const unlocked = progress.energy >= ally.minEnergy;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `hq-ally-card${unlocked ? ' is-unlocked' : ' is-locked'}`;
+      btn.dataset.ally = ally.id;
+      btn.disabled = !unlocked;
+      btn.style.setProperty('--ally-color', ally.color);
+      btn.innerHTML = `
+        <span class="hq-ally-icon" aria-hidden="true">${unlocked ? ally.icon : '🔒'}</span>
+        <strong class="hq-ally-name">${ally.name}</strong>
+        <span class="hq-ally-meta">${unlocked ? ally.faction : `Necesita ${ally.minEnergy} ⚡`}</span>
+      `;
+      if (unlocked) {
+        btn.addEventListener('click', () => {
+          vibrateTap();
+          playCameoSound(ally.id === 'astro-trophy' ? 'gman' : 'plungerman');
+          allyQuoteEl.textContent = `${ally.icon} ${ally.name}: "${ally.quote}"`;
+          const center = getElementCenter(btn);
+          spawnShockwave(center.x, center.y, ally.color, 110, 5);
+          spawnComicBurst(center.x, center.y, {
+            emojis: [ally.icon, '⚡', '✨'],
+            colors: [ally.color, '#ffffff', '#fbbf24'],
+            count: 10,
+          });
+        });
+      }
+      alliesEl.appendChild(btn);
+    }
 
     basesEl.innerHTML = '';
     for (const base of ALLIANCE_BACKDROPS) {
@@ -100,13 +149,14 @@ export function initHqModal(
       btn.dataset.backdrop = base.id;
       btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       btn.innerHTML = `
-        <img src="${base.url}" alt="" class="hq-base-thumb" aria-hidden="true" />
+        <img src="${base.url}" alt="" class="hq-base-thumb" loading="lazy" decoding="async" aria-hidden="true" />
         <div class="hq-base-info">
           <strong>${base.icon} ${base.name}</strong>
           <span>${isSelected ? '✓ Activa ahora' : 'Toca para activar'}</span>
         </div>
       `;
       btn.addEventListener('click', () => {
+        vibrateTap();
         playToggleSound();
         options.onSelectBackdrop(base.id);
         render();

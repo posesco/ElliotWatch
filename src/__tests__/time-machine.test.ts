@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SCHEDULE } from '../schedule';
 import {
+  compute24hOverlapMap,
   computeTogetherStatus,
   formatDurationMinutesEs,
   formatOffsetLabel,
@@ -91,5 +92,34 @@ describe('Alliance time machine & together scanner', () => {
     dock?.querySelector<HTMLButtonElement>('#time-machine-reset-btn')?.click();
     expect(getTimeOffsetMinutes()).toBe(0);
     expect(onTimeChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('computes 24h Alliance overlap radar and jumps to next mutual awake hour', () => {
+    const slots = compute24hOverlapMap(
+      DEFAULT_SCHEDULE,
+      { hours24: 20, minutes: 0, dayOfWeek: 2 },
+      { hours24: 2, minutes: 0, dayOfWeek: 3 },
+    );
+    expect(slots).toHaveLength(24);
+    expect(slots[0]?.bothAwake).toBe(false);
+    expect(slots.some((s) => s.bothAwake)).toBe(true);
+
+    const dock = document.getElementById('time-machine-dock');
+    const toggleBtn = document.getElementById('toggle-time-machine-btn');
+    const onTimeChange = vi.fn();
+
+    initTimeMachineBar(dock, {
+      initialBackdrop: 'battleground',
+      onTimeChange,
+      onBackdropChange: vi.fn(),
+      getOverlapSlots: () => slots,
+    });
+
+    toggleBtn?.click();
+    expect(dock?.querySelectorAll('.radar-hour-cell')).toHaveLength(24);
+
+    dock?.querySelector<HTMLButtonElement>('#time-jump-together-btn')?.click();
+    expect(getTimeOffsetMinutes()).toBeGreaterThan(0);
+    expect(onTimeChange).toHaveBeenCalledTimes(1);
   });
 });

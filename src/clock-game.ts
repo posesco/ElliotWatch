@@ -1,5 +1,6 @@
 import { playGentleHintSound, playVictoryFanfare } from './audio';
-import { getElementCenter, spawnComicBurst, spawnFloatingReward } from './particles';
+import { vibrateTap, vibrateVictory } from './haptics';
+import { getElementCenter, spawnComicBurst, spawnFloatingReward, spawnShockwave } from './particles';
 import { addEnergy, loadProgress, updateClockStreak } from './progression';
 import { formatClockChallengePromptEs, speakClockStatus } from './speech';
 import type { ClockDifficulty, ClockTarget } from './types';
@@ -10,6 +11,7 @@ export interface DifficultyConfig {
   rewardEnergy: number;
   minuteOptions: readonly number[];
   showFiveMinuteHints: boolean;
+  showDigitalHelper: boolean;
 }
 
 export const CLOCK_DIFFICULTIES: Readonly<Record<ClockDifficulty, DifficultyConfig>> = {
@@ -19,6 +21,7 @@ export const CLOCK_DIFFICULTIES: Readonly<Record<ClockDifficulty, DifficultyConf
     rewardEnergy: 4,
     minuteOptions: [0, 30],
     showFiveMinuteHints: true,
+    showDigitalHelper: true,
   },
   medium: {
     id: 'medium',
@@ -26,6 +29,7 @@ export const CLOCK_DIFFICULTIES: Readonly<Record<ClockDifficulty, DifficultyConf
     rewardEnergy: 6,
     minuteOptions: [0, 15, 30, 45],
     showFiveMinuteHints: true,
+    showDigitalHelper: false,
   },
   hard: {
     id: 'hard',
@@ -33,6 +37,7 @@ export const CLOCK_DIFFICULTIES: Readonly<Record<ClockDifficulty, DifficultyConf
     rewardEnergy: 10,
     minuteOptions: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55],
     showFiveMinuteHints: false,
+    showDigitalHelper: false,
   },
 };
 
@@ -80,7 +85,7 @@ export function evaluateClockAnswer(selected: ClockTarget, target: ClockTarget):
   const tgtM = normalizeMinutes5(target.minutes);
 
   if (selH === tgtH && selM === tgtM) {
-    return { correct: true, hint: '¡Misión cumplida, agente de La Alianza!' };
+    return { correct: true, hint: '¡Escudo Titán activado! ¡Misión cumplida!' };
   }
   if (selH === tgtH && selM !== tgtM) {
     return {
@@ -219,7 +224,7 @@ function buildInteractiveDialSvg(showFiveMinuteHints: boolean): {
 }
 
 /**
- * Inicializa el modal accesible "Misión Reloj de La Alianza" de 3 niveles.
+ * Inicializa el modal táctil "Misión Reloj de La Alianza" de 3 niveles para tablets.
  */
 export function initClockGameModal(
   modalRoot: HTMLElement | null,
@@ -237,7 +242,7 @@ export function initClockGameModal(
     <div class="space-modal-backdrop" id="clock-game-backdrop">
       <div class="space-modal-card clock-game-card" role="dialog" aria-modal="true" aria-labelledby="clock-game-title">
         <div class="space-modal-header">
-          <h2 id="clock-game-title">🎯 Misión Reloj de La Alianza</h2>
+          <h2 id="clock-game-title">🎯 Misión Escudo Reloj</h2>
           <button type="button" class="space-modal-close" id="clock-game-close" aria-label="Cerrar misión del reloj">×</button>
         </div>
 
@@ -257,35 +262,44 @@ export function initClockGameModal(
           </button>
         </div>
 
-        <div class="game-dial-wrapper" id="game-dial-wrapper"></div>
-
-        <div class="game-dial-legend" aria-hidden="true">
-          <span class="analog-legend-item analog-legend-hour"><span class="analog-legend-dot"></span>Hora (zona interior)</span>
-          <span class="analog-legend-item analog-legend-minute"><span class="analog-legend-dot"></span>Minuto (borde exterior)</span>
-        </div>
-
-        <div class="game-controls-row">
-          <div class="game-hand-controls game-hand-controls-hour">
-            <span class="game-hand-label">Hora</span>
-            <div class="game-hand-btns">
-              <button type="button" class="game-step-btn" id="game-hour-minus" aria-label="Restar una hora">-1 h</button>
-              <button type="button" class="game-step-btn" id="game-hour-plus" aria-label="Sumar una hora">+1 h</button>
+        <div class="game-tablet-layout">
+          <div class="game-dial-column">
+            <div class="game-dial-wrapper" id="game-dial-wrapper"></div>
+            <div class="game-digital-helper" id="game-digital-helper" aria-live="polite">
+              Tu reloj: <span class="helper-h" id="helper-h">12</span>:<span class="helper-m" id="helper-m">00</span>
             </div>
           </div>
-          <div class="game-hand-controls game-hand-controls-minute">
-            <span class="game-hand-label">Minuto</span>
-            <div class="game-hand-btns">
-              <button type="button" class="game-step-btn" id="game-min-minus" aria-label="Restar cinco minutos">-5 min</button>
-              <button type="button" class="game-step-btn" id="game-min-plus" aria-label="Sumar cinco minutos">+5 min</button>
+
+          <div class="game-side-controls">
+            <div class="game-dial-legend" aria-hidden="true">
+              <span class="analog-legend-item analog-legend-hour"><span class="analog-legend-dot"></span>Hora (dorada)</span>
+              <span class="analog-legend-item analog-legend-minute"><span class="analog-legend-dot"></span>Minutos (celeste)</span>
+            </div>
+
+            <div class="game-controls-row">
+              <div class="game-hand-controls game-hand-controls-hour">
+                <span class="game-hand-label">Hora</span>
+                <div class="game-hand-btns">
+                  <button type="button" class="game-step-btn" id="game-hour-minus" aria-label="Restar una hora">-1 h</button>
+                  <button type="button" class="game-step-btn" id="game-hour-plus" aria-label="Sumar una hora">+1 h</button>
+                </div>
+              </div>
+              <div class="game-hand-controls game-hand-controls-minute">
+                <span class="game-hand-label">Minuto</span>
+                <div class="game-hand-btns">
+                  <button type="button" class="game-step-btn" id="game-min-minus" aria-label="Restar cinco minutos">-5 min</button>
+                  <button type="button" class="game-step-btn" id="game-min-plus" aria-label="Sumar cinco minutos">+5 min</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="game-feedback" id="game-feedback" aria-live="polite"></div>
+
+            <div class="game-actions-row">
+              <button type="button" class="game-check-btn" id="game-check-btn">✅ Activar Escudo</button>
+              <button type="button" class="game-next-btn" id="game-next-btn" hidden>⚡ Siguiente misión</button>
             </div>
           </div>
-        </div>
-
-        <div class="game-feedback" id="game-feedback" aria-live="polite"></div>
-
-        <div class="game-actions-row">
-          <button type="button" class="game-check-btn" id="game-check-btn">✅ Comprobar</button>
-          <button type="button" class="game-next-btn" id="game-next-btn" hidden>⚡ Siguiente misión</button>
         </div>
       </div>
     </div>
@@ -300,6 +314,9 @@ export function initClockGameModal(
   const promptTextEl = modalRoot.querySelector<HTMLElement>('#game-prompt-text')!;
   const feedbackEl = modalRoot.querySelector<HTMLElement>('#game-feedback')!;
   const streakEl = modalRoot.querySelector<HTMLElement>('#game-streak-pill')!;
+  const digitalHelperEl = modalRoot.querySelector<HTMLElement>('#game-digital-helper')!;
+  const helperHEl = modalRoot.querySelector<HTMLElement>('#helper-h')!;
+  const helperMEl = modalRoot.querySelector<HTMLElement>('#helper-m')!;
   const checkBtn = modalRoot.querySelector<HTMLButtonElement>('#game-check-btn')!;
   const nextBtn = modalRoot.querySelector<HTMLButtonElement>('#game-next-btn')!;
 
@@ -308,6 +325,8 @@ export function initClockGameModal(
     const minuteAngle = selected.minutes * 6;
     hourHand.setAttribute('transform', `rotate(${hourAngle} 100 100)`);
     minuteHand.setAttribute('transform', `rotate(${minuteAngle} 100 100)`);
+    helperHEl.textContent = String(selected.hours12);
+    helperMEl.textContent = String(selected.minutes).padStart(2, '0');
   };
 
   const syncStreak = (): void => {
@@ -318,9 +337,11 @@ export function initClockGameModal(
     solvedCurrent = false;
     target = generateClockChallenge(difficulty, target);
     selected = { hours12: 12, minutes: 0 };
-    minuteHintsGroup.style.display = CLOCK_DIFFICULTIES[difficulty].showFiveMinuteHints ? '' : 'none';
+    const cfg = CLOCK_DIFFICULTIES[difficulty];
+    minuteHintsGroup.style.display = cfg.showFiveMinuteHints ? '' : 'none';
+    digitalHelperEl.hidden = !cfg.showDigitalHelper;
     promptTextEl.textContent = formatClockChallengePromptEs(target.hours12, target.minutes);
-    feedbackEl.textContent = 'Arrastra las agujas o usa los botones táctiles.';
+    feedbackEl.textContent = 'Ajusta el reloj para cargar el Escudo de La Alianza.';
     feedbackEl.className = 'game-feedback';
     checkBtn.hidden = false;
     nextBtn.hidden = true;
@@ -343,16 +364,18 @@ export function initClockGameModal(
       const formattedTime = `${target.hours12}:${String(target.minutes).padStart(2, '0')}`;
       feedbackEl.textContent =
         streakBonus > 0
-          ? `🎉 ¡Correcto (${formattedTime})! +${diffConfig.rewardEnergy} ⚡ + ${streakBonus} ⚡ bonus de racha`
-          : `🎉 ¡Correcto (${formattedTime})! +${totalAward} ⚡`;
+          ? `🎉 ¡Escudo activado (${formattedTime})! +${diffConfig.rewardEnergy} ⚡ + ${streakBonus} ⚡ bonus`
+          : `🎉 ¡Escudo activado (${formattedTime})! +${totalAward} ⚡`;
       feedbackEl.className = 'game-feedback is-correct';
       checkBtn.hidden = true;
       nextBtn.hidden = false;
       syncStreak();
 
       playVictoryFanfare();
+      vibrateVictory();
       const center = getElementCenter(svg);
-      spawnComicBurst(center.x, center.y, { emojis: ['⚡', '🎯', '💥'], count: 18, spread: 115 });
+      spawnShockwave(center.x, center.y, '#38bdf8', 180, 8);
+      spawnComicBurst(center.x, center.y, { emojis: ['⚡', '🎯', '🛡️'], count: 16, spread: 120 });
       spawnFloatingReward(center.x, center.y - 34, `+${totalAward} ⚡`);
     } else {
       updateClockStreak(false);
@@ -372,6 +395,7 @@ export function initClockGameModal(
 
     if (isStart) {
       draggingHand = mapped.radius < 54 ? 'hour' : 'minute';
+      vibrateTap();
     }
     if (draggingHand === 'hour') {
       selected.hours12 = mapped.hours12;
@@ -400,18 +424,22 @@ export function initClockGameModal(
   svg.addEventListener('pointercancel', endDrag);
 
   modalRoot.querySelector('#game-hour-minus')?.addEventListener('click', () => {
+    vibrateTap();
     selected.hours12 = normalizeHours12(selected.hours12 - 1);
     syncHands();
   });
   modalRoot.querySelector('#game-hour-plus')?.addEventListener('click', () => {
+    vibrateTap();
     selected.hours12 = normalizeHours12(selected.hours12 + 1);
     syncHands();
   });
   modalRoot.querySelector('#game-min-minus')?.addEventListener('click', () => {
+    vibrateTap();
     selected.minutes = normalizeMinutes5(selected.minutes - 5);
     syncHands();
   });
   modalRoot.querySelector('#game-min-plus')?.addEventListener('click', () => {
+    vibrateTap();
     selected.minutes = normalizeMinutes5(selected.minutes + 5);
     syncHands();
   });
@@ -428,6 +456,7 @@ export function initClockGameModal(
       const nextDiff = btn.dataset.diff as ClockDifficulty | undefined;
       if (!nextDiff || !CLOCK_DIFFICULTIES[nextDiff]) return;
       difficulty = nextDiff;
+      vibrateTap();
       for (const other of diffButtons) {
         const active = other === btn;
         other.classList.toggle('active', active);

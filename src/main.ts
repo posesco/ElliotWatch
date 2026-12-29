@@ -64,6 +64,7 @@ import {
 import { createStars } from './stars';
 import { formatClockDisplay, getTimeByZone } from './time';
 import {
+  compute24hOverlapMap,
   computeTogetherStatus,
   getEffectiveDate,
   initTimeMachineBar,
@@ -481,6 +482,9 @@ async function init(): Promise<void> {
     onFlush: ({ energy }) => {
       addEnergy(energy, 'skibidisFlushed');
     },
+    onBossDefeat: ({ energy }) => {
+      addEnergy(energy, 'bossesDefeated');
+    },
     onWaveComplete: ({ score, bonusEnergy }) => {
       recordBestWaveScore(score);
       if (bonusEnergy > 0) {
@@ -496,6 +500,12 @@ async function init(): Promise<void> {
     onBackdropChange: (backdrop) => {
       setSceneBackdrop(starsContainer, backdrop);
       setSelectedBackdrop(backdrop);
+    },
+    getOverlapSlots: () => {
+      const now = new Date();
+      const coNow = getTimeByZone(CONFIG.timezones.co, now);
+      const esNow = getTimeByZone(CONFIG.timezones.es, now);
+      return compute24hOverlapMap(schedule, coNow, esNow);
     },
   });
   initHqModal(hqModal, hudEnergyBtn, {
