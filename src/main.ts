@@ -39,11 +39,13 @@ import {
   addEnergy,
   getAllianceRank,
   loadProgress,
+  recordBestWaveScore,
   setSelectedBackdrop,
   subscribeAchievements,
   subscribeProgress,
 } from './progression';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
+import { initInteractiveCameos, initSkibidiBattle } from './skibidi-battle';
 import {
   PORTAL_PAYLOAD_BY_ID,
   initRocketBridge,
@@ -423,6 +425,9 @@ function updateAllClocks(
 
 async function init(): Promise<void> {
   const starsContainer = document.getElementById('stars');
+  const battleLayer = document.getElementById('battle-layer');
+  const waveHudSlot = document.getElementById('wave-hud-slot');
+  const startWaveBtn = document.getElementById('start-wave-btn');
   const bridgeContainer = document.getElementById('space-bridge');
   const timeMachineDock = document.getElementById('time-machine-dock');
   const clocks: Record<ClockPrefix, ClockDOMElements> = {
@@ -445,6 +450,20 @@ async function init(): Promise<void> {
 
   createStars(starsContainer, CONFIG.starsCount);
   initSpaceParallax(starsContainer);
+  initInteractiveCameos(starsContainer, ({ energy }) => {
+    addEnergy(energy);
+  });
+  initSkibidiBattle(battleLayer, waveHudSlot, startWaveBtn, {
+    onFlush: ({ energy }) => {
+      addEnergy(energy, 'skibidisFlushed');
+    },
+    onWaveComplete: ({ score, bonusEnergy }) => {
+      recordBestWaveScore(score);
+      if (bonusEnergy > 0) {
+        addEnergy(bonusEnergy);
+      }
+    },
+  });
   const initialProgress = loadProgress();
   setSceneBackdrop(starsContainer, initialProgress.selectedBackdrop);
   initRocketBridge(bridgeContainer, {
