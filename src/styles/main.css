@@ -4118,3 +4118,331 @@ body.party-beat-active #col-co .speaker-woofer {
     min-height: 40px;
   }
 }
+
+/* =========================================================================
+   TURBO FUN UPGRADE: COMIC POPS, PORTAL COMETS, SUPPLY CRATES & PARTY MODE
+   ========================================================================= */
+
+.fx-comic-pop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 45;
+  pointer-events: none;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 3px solid var(--comic-ink);
+  background: var(--pop-color, #fbbf24);
+  color: #07080c;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.08rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 var(--comic-ink);
+  transform: translate(-50%, -50%) rotate(var(--pop-tilt, -6deg));
+  animation: fx-comic-pop-burst 0.84s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.fx-comic-pop.is-reduced-motion {
+  animation: none;
+  opacity: 0.95;
+}
+
+@keyframes fx-comic-pop-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.35) rotate(calc(var(--pop-tilt, -6deg) - 10deg));
+  }
+  26% {
+    opacity: 1;
+    transform: translate(-50%, -70%) scale(1.18) rotate(var(--pop-tilt, -6deg));
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -86%) scale(1) rotate(var(--pop-tilt, -6deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -125%) scale(0.92) rotate(var(--pop-tilt, -6deg));
+  }
+}
+
+.fx-flying-projectile {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 44;
+  pointer-events: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--comic-ink);
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--comet-color, #a855f7) 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  box-shadow: 0 0 18px var(--comet-color, #a855f7), 3px 3px 0 var(--comic-ink);
+  animation: fx-comet-arc var(--comet-ms, 580ms) cubic-bezier(0.22, 0.82, 0.35, 1) forwards;
+}
+
+@keyframes fx-comet-arc {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -50%, 0) scale(0.75) rotate(-18deg);
+  }
+  48% {
+    opacity: 1;
+    transform: translate3d(
+        calc(-50% + var(--tx, 0px) * 0.5),
+        calc(-50% + var(--ty, 0px) * 0.5 + var(--arc, -90px)),
+        0
+      )
+      scale(1.26)
+      rotate(14deg);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translate3d(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)), 0)
+      scale(1.4)
+      rotate(32deg);
+  }
+}
+
+/* Cajas de poder con paracaídas durante la Invasión Skibidi */
+.skibidi-powerup {
+  position: fixed;
+  z-index: 27;
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 3px solid var(--comic-ink);
+  background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+  color: #f8fafc;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.55), 4px 4px 0 var(--comic-ink);
+  cursor: pointer;
+  animation: powerup-parachute-float 2.1s ease-in-out infinite;
+}
+
+.skibidi-powerup.powerup-overdrive {
+  border-color: #fbbf24;
+}
+
+.skibidi-powerup.powerup-time {
+  border-color: #38bdf8;
+}
+
+.skibidi-powerup.powerup-ally-storm {
+  border-color: #a855f7;
+}
+
+.skibidi-powerup:hover {
+  transform: scale(1.08);
+}
+
+.powerup-chute {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.powerup-box {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.powerup-tag {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fde047;
+  white-space: nowrap;
+}
+
+@keyframes powerup-parachute-float {
+  0%,
+  100% {
+    transform: translate3d(-50%, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(-50%, 14px, 0) rotate(4deg);
+  }
+}
+
+/* Botón de Refuerzo Aliado, Fiebre x5 y Medalla de Rango S/A/B en Wave HUD */
+.wave-top-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wave-ally-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-color: #38bdf8;
+  background: linear-gradient(135deg, #0284c7, #1d4ed8);
+  color: #f8fafc;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wave-ally-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #1e293b;
+  border-color: #475569;
+}
+
+.wave-hud-bar.is-fever {
+  border-color: #fbbf24;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.55), 5px 5px 0 var(--comic-ink);
+}
+
+.wave-combo-badge.is-fever {
+  background: linear-gradient(90deg, #ef4444, #fbbf24, #a855f7);
+  color: #07080c;
+  font-weight: 900;
+}
+
+.wave-rank-medal {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 2.5px solid var(--comic-ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.86rem;
+  box-shadow: 3px 3px 0 var(--comic-ink);
+}
+
+.wave-rank-medal.rank-s {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #07080c;
+}
+
+.wave-rank-medal.rank-a {
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: #07080c;
+}
+
+.wave-rank-medal.rank-b {
+  background: #334155;
+  color: #f8fafc;
+}
+
+/* Modo Fiesta Bailable (5 toques rápidos o ritmo DJ en base) */
+.avatar-container.avatar-party-dance {
+  animation: alliance-party-dance 0.46s ease-in-out infinite !important;
+}
+
+@keyframes alliance-party-dance {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-7deg) scale(1.03);
+  }
+  25% {
+    transform: translate3d(0, -14px, 0) rotate(5deg) scale(1.09);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) rotate(7deg) scale(1.03);
+  }
+  75% {
+    transform: translate3d(0, -14px, 0) rotate(-5deg) scale(1.09);
+  }
+}
+
+body.party-dance-active .city-searchlight,
+body.party-beat-active .city-searchlight {
+  opacity: 0.34;
+  filter: hue-rotate(110deg) saturate(1.8);
+}
+
+body.party-beat-active .clock-column.awake .avatar-container {
+  animation: alliance-beat-groove 0.54s ease-in-out infinite;
+}
+
+@keyframes alliance-beat-groove {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) scale(1.045);
+  }
+}
+
+/* Botón "Sonar en Base" y mini barra flotante del Estudio DJ */
+.soundboard-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sound-bg-toggle {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2.5px solid var(--comic-ink);
+  background: #1e293b;
+  color: #e2e8f0;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--comic-ink);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.sound-bg-toggle.is-active {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #07080c;
+}
+
+.dj-live-bar {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 36;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 14px;
+  border: 3px solid var(--comic-ink);
+  background: linear-gradient(135deg, #1b1230, #162238);
+  color: #f8fafc;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 var(--comic-ink);
+}
+
+.dj-live-stop {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--comic-ink);
+  background: #ef4444;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skibidi-powerup,
+  .avatar-container.avatar-party-dance,
+  body.party-beat-active .clock-column.awake .avatar-container {
+    animation: none !important;
+  }
+}

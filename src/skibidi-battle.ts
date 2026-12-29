@@ -15,13 +15,17 @@ import { vibrateBlast, vibrateBossHit, vibrateTap, vibrateVictory } from './hapt
 import {
   getElementCenter,
   spawnComicBurst,
+  spawnComicPop,
+  spawnConfettiShower,
   spawnFloatingReward,
   spawnLaserBeam,
   spawnShockwave,
   triggerBaseShake,
 } from './particles';
+import { getUnlockedAllies, loadProgress } from './progression';
 
 export type SkibidiKind = 'normal' | 'jet' | 'astro' | 'golden' | 'boss';
+export type PowerupKind = 'overdrive' | 'time' | 'ally-storm';
 export type TitanUltimateKind = 'sonic' | 'redscreen' | 'orbital';
 export type CameoKind = 'plungerman' | 'gman' | 'drone' | 'heli';
 
@@ -60,6 +64,13 @@ export interface SkibidiBattleController {
   startWave: () => void;
   stopWave: () => void;
   isWaveActive: () => boolean;
+  blastByHeroPower: (
+    origin: { x: number; y: number },
+    prefix: 'co' | 'es',
+    evoLevel: 1 | 2 | 3,
+    isCombo?: boolean,
+  ) => number;
+  spawnPowerupCrate: (forcedKind?: PowerupKind) => HTMLButtonElement | null;
   cleanup: () => void;
 }
 
@@ -101,6 +112,41 @@ const OVERDRIVE_CHARGE_STEP = 34;
 const BOSS_SPAWN_FLUSHES = 4;
 const BOSS_SPAWN_REMAINING_SEC = 14;
 const ORBITAL_BONUS_ENERGY = 3;
+const ALLY_CALL_COOLDOWN_SEC = 7;
+const FLUSH_COMIC_WORDS = ['¡FLUSH!', '¡BOOM!', '¡ZAP!', '¡POW!', '¡CRASH!'] as const;
+let flushWordCursor = 0;
+
+interface PowerupMeta {
+  icon: string;
+  label: string;
+  popWord: string;
+  accent: string;
+  ariaLabel: string;
+}
+
+const POWERUP_META: Readonly<Record<PowerupKind, PowerupMeta>> = {
+  overdrive: {
+    icon: '⚡',
+    label: '+50% OVERDRIVE',
+    popWord: '¡TURBO +50%!',
+    accent: '#fbbf24',
+    ariaLabel: 'Recoger caja de Overdrive Titán (+50 por ciento)',
+  },
+  time: {
+    icon: '⏱️',
+    label: '+5s TIEMPO',
+    popWord: '¡+5 SEGUNDOS!',
+    accent: '#38bdf8',
+    ariaLabel: 'Recoger caja de tiempo extra (+5 segundos)',
+  },
+  'ally-storm': {
+    icon: '🪠',
+    label: 'RAYO PLUNGER',
+    popWord: '¡PLUNGER BOOM!',
+    accent: '#a855f7',
+    ariaLabel: 'Recoger refuerzo sorpresa de Plungerman',
+  },
+};
 
 const SKIBIDI_META: Readonly<Record<SkibidiKind, SkibidiMeta>> = {
   normal: {
@@ -475,6 +521,13 @@ function createTargetHandle(
       count: 14,
       spread: 95,
     });
+    const word =
+      kind === 'golden'
+        ? '¡DORADO!'
+        : kind === 'astro'
+          ? '¡ASTRO KO!'
+          : FLUSH_COMIC_WORDS[flushWordCursor++ % FLUSH_COMIC_WORDS.length]!;
+    spawnComicPop(center.x, center.y - 8, word, meta.accent);
     spawnFloatingReward(center.x, center.y - 22, `¡FLUSH! +${meta.energy} ⚡`);
     opts.onFlush?.({ kind, energy: meta.energy });
   };
@@ -511,6 +564,7 @@ function createTargetHandle(
         count: 10,
         spread: 85,
       });
+      spawnComicPop(center.x, center.y - 10, amount >= 3 ? '¡SÚPER CRÍTICO!' : '¡BAM!', '#f97316');
       spawnFloatingReward(center.x, center.y - 26, `+${amount} 💥`);
       opts.onBossHit?.({ hp: bossHp, maxHp: meta.hp, damage: amount, fromUltimate });
       return;
@@ -530,6 +584,8 @@ function createTargetHandle(
       count: 18,
       spread: 140,
     });
+    spawnComicPop(center.x, center.y - 12, '¡MEGA FLUSH!', '#fbbf24');
+    spawnConfettiShower(38);
     spawnFloatingReward(center.x, center.y - 32, '+20 ⚡ ¡JEFE DERROTADO!');
     opts.onBossDefeat?.({ energy: meta.energy, fromUltimate });
   };
@@ -592,11 +648,14 @@ export function initSkibidiBattle(
       startWave: () => {},
       stopWave: () => {},
       isWaveActive: () => false,
+      blastByHeroPower: () => 0,
+      spawnPowerupCrate: () => null,
       cleanup: () => {},
     };
   }
 
   const activeTargets = new Set<ActiveTargetHandle>();
+  const activePowerupTimers = new Set<ReturnType<typeof setTimeout>>();
 
   let waveActive = false;
   let waveRemaining = WAVE_DURATION_SEC;
@@ -607,6 +666,10 @@ export function initSkibidiBattle(
   let bossSpawnedInWave = false;
   let bossesDefeatedInWave = 0;
   let orbitalBonusEnergy = 0;
+  let allyCooldownSec = 0;
+  let allyCursor = 0;
+  let firstCrateSpawned = false;
+  let secondCrateSpawned = false;
   let stopped = false;
 
   let ambientTimer: ReturnType<typeof setTimeout> | null = null;
@@ -677,11 +740,16 @@ export function initSkibidiBattle(
     if (timerEl) timerEl.textContent = `⏱ ${waveRemaining}s`;
     if (scoreEl) scoreEl.textContent = `🚽 ${waveScore}`;
 
+    const hudBar = waveHudSlot.querySelector<HTMLElement>('.wave-hud-bar');
+    const isFever = comboCount >= MAX_COMBO;
+    hudBar?.classList.toggle('is-fever', isFever);
+
     if (comboEl) {
       const showCombo = comboCount >= 2;
       comboEl.hidden = !showCombo;
-      comboEl.textContent = `🔥 x${Math.max(2, comboCount)}`;
+      comboEl.textContent = isFever ? `🔥 x${comboCount} ¡FIEBRE!` : `🔥 x${Math.max(2, comboCount)}`;
       comboEl.classList.toggle('is-hot', showCombo);
+      comboEl.classList.toggle('is-fever', isFever);
     }
 
     const ready = overdriveCharge >= 100;
@@ -701,6 +769,141 @@ export function initSkibidiBattle(
       btn.disabled = !ready;
       btn.classList.toggle('is-ready', ready);
     }
+
+    const allyBtn = waveHudSlot.querySelector<HTMLButtonElement>('#wave-ally-btn');
+    if (allyBtn) {
+      const unlocked = getUnlockedAllies(loadProgress().energy);
+      const nextAlly = unlocked[allyCursor % Math.max(1, unlocked.length)];
+      const canCall = allyCooldownSec <= 0;
+      allyBtn.disabled = !canCall;
+      allyBtn.classList.toggle('is-ready', canCall);
+      allyBtn.textContent = canCall
+        ? `${nextAlly?.icon ?? '🪠'} Llamar ${nextAlly?.name ?? 'Plungerman'}`
+        : `🛡️ Refuerzo (${allyCooldownSec}s)`;
+    }
+  };
+
+  const callAllyReinforcement = (): void => {
+    if (!waveActive || allyCooldownSec > 0) return;
+
+    const unlocked = getUnlockedAllies(loadProgress().energy);
+    const ally = unlocked[allyCursor % Math.max(1, unlocked.length)];
+    allyCursor += 1;
+    allyCooldownSec = ALLY_CALL_COOLDOWN_SEC;
+
+    const allyName = ally?.name ?? 'Plungerman';
+    const allyIcon = ally?.icon ?? '🪠';
+    const allyColor = ally?.color ?? '#38bdf8';
+    const allyQuote = ally?.quote ?? '¡Por La Alianza!';
+
+    vibrateBlast();
+    playCameoSound('plungerman');
+    triggerBaseShake();
+
+    const center = getViewportCenter();
+    spawnShockwave(center.x, center.y, allyColor, 220, 9);
+    spawnComicPop(center.x, center.y - 34, `${allyIcon} ¡${allyName.toUpperCase()}!`, allyColor);
+    spawnFloatingReward(center.x, center.y + 18, `${allyIcon} ${allyQuote}`);
+
+    const snapshot = Array.from(activeTargets);
+    const regulars = snapshot.filter((t) => t.kind !== 'boss').slice(0, 2);
+    const boss = snapshot.find((t) => t.kind === 'boss') ?? null;
+
+    for (const target of regulars) {
+      const tc = getElementCenter(target.el);
+      spawnLaserBeam(center.x, 24, tc.x, tc.y, allyColor, 11);
+      target.flushByUltimate();
+    }
+    if (boss) {
+      const bc = getElementCenter(boss.el);
+      spawnLaserBeam(center.x, 24, bc.x, bc.y, allyColor, 13);
+      boss.damageBoss(2, true);
+    }
+
+    maybeSpawnBoss();
+    updateLiveHudDom();
+  };
+
+  const spawnPowerupCrate = (forcedKind?: PowerupKind): HTMLButtonElement | null => {
+    if (!battleLayer) return null;
+    const kinds: readonly PowerupKind[] = ['overdrive', 'time', 'ally-storm'];
+    const kind = forcedKind ?? kinds[Math.floor(Math.random() * kinds.length)] ?? 'overdrive';
+    const meta = POWERUP_META[kind];
+
+    const crate = document.createElement('button');
+    crate.type = 'button';
+    crate.className = `skibidi-powerup powerup-${kind}`;
+    crate.dataset.powerup = kind;
+    crate.style.minWidth = '78px';
+    crate.style.minHeight = '78px';
+    crate.style.touchAction = 'manipulation';
+    crate.style.top = `${(20 + Math.random() * 44).toFixed(1)}%`;
+    crate.style.left = `${(16 + Math.random() * 68).toFixed(1)}%`;
+    crate.setAttribute('aria-label', meta.ariaLabel);
+    crate.innerHTML = `
+      <span class="powerup-chute" aria-hidden="true">🪂</span>
+      <span class="powerup-box" aria-hidden="true">${meta.icon}</span>
+      <span class="powerup-tag" aria-hidden="true">${meta.label}</span>
+    `;
+
+    let collected = false;
+    const ttlTimer = setTimeout(() => {
+      activePowerupTimers.delete(ttlTimer);
+      if (!collected) {
+        collected = true;
+        crate.remove();
+      }
+    }, 6200);
+    activePowerupTimers.add(ttlTimer);
+
+    crate.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (collected) return;
+      collected = true;
+      clearTimeout(ttlTimer);
+      activePowerupTimers.delete(ttlTimer);
+
+      const center = getElementCenter(crate);
+      crate.remove();
+
+      vibrateBlast();
+      playVictoryFanfare();
+      spawnShockwave(center.x, center.y, meta.accent, 175, 7);
+      spawnComicBurst(center.x, center.y, {
+        emojis: [meta.icon, '✨', '⚡'],
+        colors: [meta.accent, '#ffffff', '#fde047'],
+        count: 14,
+        spread: 100,
+      });
+      spawnComicPop(center.x, center.y - 12, meta.popWord, meta.accent);
+
+      if (kind === 'overdrive') {
+        overdriveCharge = Math.min(100, overdriveCharge + 50);
+      } else if (kind === 'time') {
+        if (waveActive) {
+          waveRemaining = Math.min(45, waveRemaining + 5);
+        }
+      } else {
+        const snapshot = Array.from(activeTargets);
+        const regulars = snapshot.filter((t) => t.kind !== 'boss').slice(0, 2);
+        const boss = snapshot.find((t) => t.kind === 'boss') ?? null;
+        for (const target of regulars) {
+          const tc = getElementCenter(target.el);
+          spawnLaserBeam(center.x, center.y, tc.x, tc.y, meta.accent, 10);
+          target.flushByUltimate();
+        }
+        if (boss) {
+          const bc = getElementCenter(boss.el);
+          spawnLaserBeam(center.x, center.y, bc.x, bc.y, meta.accent, 12);
+          boss.damageBoss(2, true);
+        }
+      }
+
+      updateLiveHudDom();
+    });
+
+    battleLayer.appendChild(crate);
+    return crate;
   };
 
   const mountLiveWaveHud = (): void => {
@@ -715,7 +918,10 @@ export function initSkibidiBattle(
             <span class="wave-score">🚽 ${waveScore}</span>
             <span class="wave-combo-badge" hidden>🔥 x2</span>
           </div>
-          <button type="button" class="wave-hud-btn wave-stop-btn" id="stop-wave-btn" aria-label="Detener oleada">Detener</button>
+          <div class="wave-top-controls">
+            <button type="button" class="wave-hud-btn wave-ally-btn is-ready" id="wave-ally-btn" aria-label="Llamar refuerzo de aliado desbloqueado">🪠 Llamar Plungerman</button>
+            <button type="button" class="wave-hud-btn wave-stop-btn" id="stop-wave-btn" aria-label="Detener oleada">Detener</button>
+          </div>
         </div>
         <div class="wave-overdrive-row">
           <div class="overdrive-meter">
@@ -733,6 +939,7 @@ export function initSkibidiBattle(
       </div>
     `;
 
+    waveHudSlot.querySelector('#wave-ally-btn')?.addEventListener('click', callAllyReinforcement);
     waveHudSlot.querySelector('#stop-wave-btn')?.addEventListener('click', () => stopWave(false));
     const ultButtons = waveHudSlot.querySelectorAll<HTMLButtonElement>('.ult-btn');
     for (const btn of ultButtons) {
@@ -745,12 +952,24 @@ export function initSkibidiBattle(
     updateLiveHudDom();
   };
 
+  const computeWaveRank = (): { grade: 'S' | 'A' | 'B'; label: string } => {
+    if (waveScore >= 12 || (bossesDefeatedInWave > 0 && waveScore >= 7)) {
+      return { grade: 'S', label: '🏆 RANGO S · ¡LEYENDA TITÁN!' };
+    }
+    if (waveScore >= 6 || bossesDefeatedInWave > 0) {
+      return { grade: 'A', label: '⭐ RANGO A · ¡HÉROE ALIANZA!' };
+    }
+    return { grade: 'B', label: '🎖️ RANGO B · ¡BUEN COMBATE!' };
+  };
+
   const renderFinishedHud = (bonusEnergy: number): void => {
     if (!waveHudSlot) return;
+    const rank = computeWaveRank();
     waveHudSlot.hidden = false;
     waveHudSlot.innerHTML = `
       <div class="wave-hud-bar is-finished" role="status" aria-live="polite">
         <div class="wave-hud-summary">
+          <span class="wave-rank-medal rank-${rank.grade.toLowerCase()}">${rank.label}</span>
           <span>🏆 ¡Oleada completada!</span>
           <strong>🚽 ${waveScore} derrotados</strong>
           ${bossesDefeatedInWave > 0 ? `<span class="wave-boss-pill">👑 Jefe derrotado</span>` : ''}
@@ -770,6 +989,10 @@ export function initSkibidiBattle(
 
   const clearAllTargets = (): void => {
     clearBossWarningToast();
+    for (const timer of activePowerupTimers) {
+      clearTimeout(timer);
+    }
+    activePowerupTimers.clear();
     for (const handle of Array.from(activeTargets)) {
       handle.destroy();
     }
@@ -938,6 +1161,44 @@ export function initSkibidiBattle(
     }
   };
 
+  const blastByHeroPower = (
+    origin: { x: number; y: number },
+    prefix: 'co' | 'es',
+    evoLevel: 1 | 2 | 3,
+    isCombo = false,
+  ): number => {
+    const snapshot = Array.from(activeTargets);
+    if (snapshot.length === 0) return 0;
+
+    const beamColor = isCombo ? '#fbbf24' : prefix === 'co' ? '#ef4444' : '#a855f7';
+    const regulars = snapshot.filter((t) => t.kind !== 'boss');
+    const boss = snapshot.find((t) => t.kind === 'boss') ?? null;
+    const maxRegularHits = isCombo ? regulars.length : evoLevel;
+    const hitRegulars = regulars.slice(0, maxRegularHits);
+
+    let hits = 0;
+    for (const target of hitRegulars) {
+      const tc = getElementCenter(target.el);
+      spawnLaserBeam(origin.x, origin.y, tc.x, tc.y, beamColor, isCombo ? 14 : 10);
+      target.flushByUltimate();
+      hits += 1;
+    }
+
+    if (boss) {
+      const bc = getElementCenter(boss.el);
+      const dmg = isCombo ? 3 : evoLevel === 3 ? 2 : 1;
+      spawnLaserBeam(origin.x, origin.y, bc.x, bc.y, beamColor, isCombo ? 16 : 12);
+      boss.damageBoss(dmg, true);
+      hits += 1;
+    }
+
+    if (waveActive) {
+      maybeSpawnBoss();
+      updateLiveHudDom();
+    }
+    return hits;
+  };
+
   const stopWave = (completed = false): void => {
     if (!waveActive) return;
     waveActive = false;
@@ -949,6 +1210,7 @@ export function initSkibidiBattle(
       const bonusEnergy = (waveScore >= 5 ? 5 : 0) + orbitalBonusEnergy;
       playVictoryFanfare();
       vibrateVictory();
+      spawnConfettiShower(36);
       options.onWaveComplete?.({
         score: waveScore,
         bonusEnergy,
@@ -972,6 +1234,9 @@ export function initSkibidiBattle(
     bossSpawnedInWave = false;
     bossesDefeatedInWave = 0;
     orbitalBonusEnergy = 0;
+    allyCooldownSec = 0;
+    firstCrateSpawned = false;
+    secondCrateSpawned = false;
 
     clearAllTargets();
     triggerBtn?.classList.add('is-active');
@@ -994,8 +1259,20 @@ export function initSkibidiBattle(
       if (!waveActive) return;
       waveRemaining -= 1;
 
+      if (allyCooldownSec > 0) {
+        allyCooldownSec -= 1;
+      }
+
       if (comboCount > 1 && Date.now() - lastHitAtMs > COMBO_WINDOW_MS) {
         comboCount = 0;
+      }
+
+      if (!firstCrateSpawned && waveRemaining === 21) {
+        firstCrateSpawned = true;
+        spawnPowerupCrate();
+      } else if (!secondCrateSpawned && waveRemaining === 10) {
+        secondCrateSpawned = true;
+        spawnPowerupCrate();
       }
 
       if (waveRemaining <= 0) {
@@ -1045,6 +1322,8 @@ export function initSkibidiBattle(
     startWave,
     stopWave: () => stopWave(false),
     isWaveActive: () => waveActive,
+    blastByHeroPower,
+    spawnPowerupCrate,
     cleanup: () => {
       stopped = true;
       waveActive = false;

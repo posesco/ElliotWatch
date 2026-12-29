@@ -4,11 +4,14 @@ import {
   playSleepSound,
   playSonicBlastSound,
   playTvHypnoBeamSound,
+  playVictoryFanfare,
 } from './audio';
 import { vibrateBlast, vibrateTap, vibrateVictory } from './haptics';
 import {
   getElementCenter,
   spawnComicBurst,
+  spawnComicPop,
+  spawnConfettiShower,
   spawnFloatingReward,
   spawnLaserBeam,
   spawnShockwave,
@@ -104,8 +107,13 @@ const evolutionTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
 const bubbleTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
 const powerTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
 const lastAwakePowerAt: Record<ClockPrefix, number> = { co: 0, es: 0 };
+const rapidTapTimestamps: Record<ClockPrefix, number[]> = { co: [], es: [] };
 let comboFxTimer: ReturnType<typeof setTimeout> | null = null;
+let partyDanceTimer: ReturnType<typeof setTimeout> | null = null;
 let speakermanLineIndex = 0;
+const PARTY_TAP_THRESHOLD = 5;
+const PARTY_TAP_WINDOW_MS = 2600;
+const PARTY_DANCE_DURATION_MS = 4200;
 
 /**
  * Lee el nivel de evolución guardado en localStorage para un personaje (por defecto 1).
@@ -389,6 +397,12 @@ export function handleEvolutionInteraction(
 
   const center = getElementCenter(container ?? column);
   spawnShockwave(center.x, center.y, prefix === 'co' ? '#ef4444' : '#a855f7', 165, 7);
+  spawnComicPop(
+    center.x,
+    center.y - 26,
+    nextLevel === 3 ? '¡MODO TITÁN!' : nextLevel === 2 ? '¡EVOLUCIÓN!' : '¡MODO BASE!',
+    nextLevel === 3 ? '#fbbf24' : prefix === 'co' ? '#ef4444' : '#a855f7',
+  );
   playEvolutionSound(nextLevel, prefix);
 
   const timer = setTimeout(() => {
@@ -429,15 +443,86 @@ export async function loadAvatars(clocks: Record<ClockPrefix, ClockDOMElements>)
   );
 }
 
+export function triggerPartyDanceMode(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  onPartyMode?: () => void,
+): void {
+  if (typeof document === 'undefined' || !document.body) return;
+
+  if (partyDanceTimer !== null) {
+    clearTimeout(partyDanceTimer);
+    partyDanceTimer = null;
+  }
+
+  document.body.classList.add('party-dance-active');
+  playVictoryFanfare();
+  vibrateVictory();
+  spawnConfettiShower(42);
+
+  const coAwake = !(clocks.co.column?.classList.contains('asleep') ?? false);
+  const esAwake = !(clocks.es.column?.classList.contains('asleep') ?? false);
+
+  if (coAwake) {
+    clocks.co.container?.classList.add('avatar-party-dance');
+    showAvatarBubble(clocks, 'co', '🎉 ¡MODO FIESTA SPEAKERMAN! +3 ⚡', 'combo');
+  }
+  if (esAwake) {
+    setTvScreenMode(clocks, 'happy');
+    clocks.es.container?.classList.add('avatar-party-dance');
+    showAvatarBubble(clocks, 'es', '🕺 ¡DISCO TV MAN ACTIVADO! ^ω^', 'combo');
+  }
+
+  const coCenter = getElementCenter(clocks.co.container ?? clocks.co.column);
+  const esCenter = getElementCenter(clocks.es.container ?? clocks.es.column);
+  const midX = (coCenter.x + esCenter.x) / 2;
+  const midY = Math.min(coCenter.y, esCenter.y);
+  spawnComicPop(midX, midY - 12, '🎉 ¡FIESTA TITÁN!', '#fbbf24');
+  spawnComicBurst(midX, midY, {
+    emojis: ['🎵', '🎶', '🪩', '🔊', '✨'],
+    colors: ['#ef4444', '#a855f7', '#fbbf24', '#38bdf8', '#4ade80'],
+    count: 18,
+    spread: 150,
+  });
+
+  onPartyMode?.();
+
+  partyDanceTimer = setTimeout(() => {
+    document.body.classList.remove('party-dance-active');
+    clocks.co.container?.classList.remove('avatar-party-dance');
+    clocks.es.container?.classList.remove('avatar-party-dance');
+    partyDanceTimer = null;
+  }, PARTY_DANCE_DURATION_MS);
+}
+
+function trackRapidPartyTap(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  prefix: ClockPrefix,
+  onPartyMode?: () => void,
+): boolean {
+  const now = Date.now();
+  const recent = rapidTapTimestamps[prefix].filter((ts) => now - ts <= PARTY_TAP_WINDOW_MS);
+  recent.push(now);
+  rapidTapTimestamps[prefix] = recent;
+
+  if (recent.length >= PARTY_TAP_THRESHOLD) {
+    rapidTapTimestamps[prefix] = [];
+    triggerPartyDanceMode(clocks, onPartyMode);
+    return true;
+  }
+  return false;
+}
+
 /**
  * Interacción directa al tocar un avatar (SIN selector de estados de ánimo):
  * - Si está `.asleep`: respeta el sueño (`.sleep-nuzzle`, burbuja silenciosa y sonido suave).
  * - Si es Elliot Speakerman despierto: dispara un Pulso Sónico táctil con onda expansiva y frase épica.
  * - Si es Papá TV Man despierto: cicla su pantalla CRT auténtica (`:3`, Pantalla Roja, Púrpura, Naranja).
+ * - Secreto: 5 toques rápidos activan el ¡Modo Fiesta Titán!
  */
 export function handleAvatarInteraction(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   prefix: ClockPrefix,
+  onPartyMode?: () => void,
 ): TvScreenMode | 'sonic-pulse' | 'asleep' {
   const { column, container } = clocks[prefix];
   const isAsleep = column?.classList.contains('asleep') ?? false;
@@ -487,6 +572,7 @@ export function handleAvatarInteraction(
       count: 10,
     });
     showAvatarBubble(clocks, 'co', line, 'speakerman');
+    trackRapidPartyTap(clocks, 'co', onPartyMode);
 
     const timer = setTimeout(() => {
       container?.classList.remove('avatar-bounce');
@@ -506,6 +592,7 @@ export function handleAvatarInteraction(
     count: 10,
   });
   showAvatarBubble(clocks, 'es', meta.bubble, 'tvman');
+  trackRapidPartyTap(clocks, 'es', onPartyMode);
 
   const timer = setTimeout(() => {
     container?.classList.remove('avatar-bounce');
@@ -518,6 +605,8 @@ export function handleAvatarInteraction(
 export function resetPowerComboState(): void {
   lastAwakePowerAt.co = 0;
   lastAwakePowerAt.es = 0;
+  rapidTapTimestamps.co = [];
+  rapidTapTimestamps.es = [];
 }
 
 /**
@@ -687,6 +776,7 @@ export function triggerHeroPower(
   if (prefix === 'co') {
     playSonicBlastSound(evoLevel);
     spawnShockwave(center.x, center.y, '#ef4444', 200, 8);
+    spawnComicPop(center.x, center.y - 24, evoLevel === 3 ? '¡CAÑÓN TITÁN!' : '¡ONDA SÓNICA!', '#ef4444');
     spawnComicBurst(center.x, center.y, {
       emojis: ['🔊', '💥', '⚡'],
       colors: ['#ef4444', '#fbbf24', '#ffffff'],
@@ -704,6 +794,7 @@ export function triggerHeroPower(
     playTvHypnoBeamSound(evoLevel);
     const beamColor = evoLevel === 3 ? '#ef4444' : evoLevel === 2 ? '#f97316' : '#a855f7';
     spawnShockwave(center.x, center.y, beamColor, 200, 8);
+    spawnComicPop(center.x, center.y - 24, evoLevel === 3 ? '¡PANTALLA ROJA!' : '¡RAYO TV!', beamColor);
     spawnComicBurst(center.x, center.y, {
       emojis: ['📺', '⚡', '💜'],
       colors: [beamColor, '#d8b4fe', '#fbbf24'],
@@ -755,6 +846,8 @@ function triggerAllianceComboVisual(clocks: Record<ClockPrefix, ClockDOMElements
   spawnLaserBeam(coCenter.x, coCenter.y, midX, midY, '#ef4444', 14);
   spawnLaserBeam(esCenter.x, esCenter.y, midX, midY, '#a855f7', 14);
   spawnShockwave(midX, midY, '#fbbf24', 280, 10);
+  spawnComicPop(midX, midY - 30, '⚡ ¡COMBO TITÁN!', '#fbbf24');
+  spawnConfettiShower(26);
 
   showAvatarBubble(clocks, 'co', '⚡ ¡COMBO TITÁN DE LA ALIANZA! +5 ⚡', 'combo');
   showAvatarBubble(clocks, 'es', '⚡ ¡NÚCLEO COMBINADO! +5 ⚡', 'combo');

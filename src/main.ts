@@ -32,7 +32,9 @@ import {
   getElementCenter,
   spawnAchievementBanner,
   spawnComicBurst,
+  spawnComicPop,
   spawnFloatingReward,
+  spawnFlyingProjectile,
   spawnShockwave,
 } from './particles';
 import {
@@ -45,7 +47,11 @@ import {
   subscribeProgress,
 } from './progression';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
-import { initInteractiveCameos, initSkibidiBattle } from './skibidi-battle';
+import {
+  initInteractiveCameos,
+  initSkibidiBattle,
+  type SkibidiBattleController,
+} from './skibidi-battle';
 import { initSoundboardModal } from './soundboard';
 import {
   PORTAL_PAYLOAD_BY_ID,
@@ -211,6 +217,7 @@ function handleCardActivation(
 function setupInteractions(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   getSchedule: () => ScheduleConfig,
+  battle: SkibidiBattleController,
 ): void {
   const prefixes: ClockPrefix[] = ['co', 'es'];
 
@@ -236,21 +243,28 @@ function setupInteractions(
           if (triggeredCombo) {
             addEnergy(5, 'combosTriggered');
           }
+          const origin = getElementCenter(container ?? column);
+          const evoLevel = getCurrentEvolution(container ?? column);
+          battle.blastByHeroPower(origin, prefix, evoLevel, triggeredCombo);
         });
       });
     }
 
     if (container) {
+      const onPartyBonus = (): void => {
+        addEnergy(3);
+      };
+
       container.addEventListener('click', (e) => {
         e.stopPropagation();
-        handleAvatarInteraction(clocks, prefix);
+        handleAvatarInteraction(clocks, prefix, onPartyBonus);
       });
 
       container.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           e.stopPropagation();
-          handleAvatarInteraction(clocks, prefix);
+          handleAvatarInteraction(clocks, prefix, onPartyBonus);
         }
       });
     }
@@ -478,7 +492,7 @@ async function init(): Promise<void> {
   initInteractiveCameos(starsContainer, ({ energy }) => {
     addEnergy(energy);
   });
-  initSkibidiBattle(battleLayer, waveHudSlot, startWaveBtn, {
+  const battle = initSkibidiBattle(battleLayer, waveHudSlot, startWaveBtn, {
     onFlush: ({ energy }) => {
       addEnergy(energy, 'skibidisFlushed');
     },
@@ -516,12 +530,30 @@ async function init(): Promise<void> {
     },
   });
   initRocketBridge(bridgeContainer, {
+    onPortalLaunch: ({ kind, from, to }) => {
+      const fromEl = clocks[from].container ?? clocks[from].column;
+      const toEl = clocks[to].container ?? clocks[to].column;
+      const start = getElementCenter(fromEl);
+      const end = getElementCenter(toEl);
+      const item = PORTAL_PAYLOAD_BY_ID[kind];
+      spawnFlyingProjectile(
+        start.x,
+        start.y,
+        end.x,
+        end.y,
+        item.emoji,
+        from === 'co' ? '#ef4444' : '#a855f7',
+        580,
+      );
+    },
     onPortalDelivered: ({ kind, to }) => {
       reactToPortalPayload(clocks, to, kind);
       const targetEl = clocks[to].container ?? clocks[to].column;
       const center = getElementCenter(targetEl);
       const item = PORTAL_PAYLOAD_BY_ID[kind];
-      spawnShockwave(center.x, center.y, to === 'co' ? '#ef4444' : '#a855f7', 140, 6);
+      const accent = to === 'co' ? '#ef4444' : '#a855f7';
+      spawnShockwave(center.x, center.y, accent, 140, 6);
+      spawnComicPop(center.x, center.y - 24, `¡${item.label.toUpperCase()}!`, accent);
       spawnComicBurst(center.x, center.y, {
         emojis: [item.emoji, '⚡', '✨'],
         count: 14,
@@ -540,7 +572,7 @@ async function init(): Promise<void> {
 
   initSpeech();
   setupSoundToggle(clocks);
-  setupInteractions(clocks, () => schedule);
+  setupInteractions(clocks, () => schedule, battle);
 
   updateAllClocks(clocks, schedule, true);
 

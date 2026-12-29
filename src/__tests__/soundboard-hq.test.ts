@@ -75,4 +75,26 @@ describe('Speakerman soundboard & Alliance HQ modal', () => {
     hq.close();
     expect(modal?.hidden).toBe(true);
   });
+
+  it('keeps DJ beat playing in background with floating stop bar when "Sonar en Base" toggle is active', () => {
+    vi.spyOn(audio, 'playSoundboardPad').mockImplementation(() => {});
+    const trigger = document.getElementById('open-soundboard-btn');
+    const modal = document.getElementById('soundboard-modal');
+
+    const sb = initSoundboardModal(modal, trigger);
+    trigger?.click();
+
+    modal?.querySelector<HTMLButtonElement>('#sound-bg-toggle')?.click();
+    modal?.querySelector<HTMLButtonElement>('#sound-loop-btn')?.click();
+    sb.close();
+
+    expect(modal?.hidden).toBe(true);
+    expect(document.body.classList.contains('party-beat-active')).toBe(true);
+    const liveBar = document.getElementById('dj-live-bar');
+    expect(liveBar).not.toBeNull();
+
+    liveBar?.querySelector<HTMLButtonElement>('#dj-live-stop-btn')?.click();
+    expect(document.body.classList.contains('party-beat-active')).toBe(false);
+    expect(document.getElementById('dj-live-bar')).toBeNull();
+  });
 });

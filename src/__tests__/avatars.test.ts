@@ -246,4 +246,26 @@ describe('character evolutions (Speakerman & TV Man)', () => {
     expect(asleepPower).toEqual({ triggeredCombo: false, wasAsleep: true });
     expect(sleepSpy).toHaveBeenCalled();
   });
+
+  it('activates Alliance Party Dance Mode on 5 rapid awake avatar taps and clears after duration', () => {
+    vi.spyOn(audio, 'playSonicBlastSound').mockImplementation(() => {});
+    const fanfareSpy = vi.spyOn(audio, 'playVictoryFanfare').mockImplementation(() => {});
+    const onPartyMode = vi.fn();
+
+    resetPowerComboState();
+    const clocks = createMockClocks();
+
+    for (let i = 0; i < 5; i++) {
+      handleAvatarInteraction(clocks, 'co', onPartyMode);
+    }
+
+    expect(onPartyMode).toHaveBeenCalledTimes(1);
+    expect(fanfareSpy).toHaveBeenCalledTimes(1);
+    expect(document.body.classList.contains('party-dance-active')).toBe(true);
+    expect(clocks.co.container?.classList.contains('avatar-party-dance')).toBe(true);
+
+    vi.advanceTimersByTime(4500);
+    expect(document.body.classList.contains('party-dance-active')).toBe(false);
+    expect(clocks.co.container?.classList.contains('avatar-party-dance')).toBe(false);
+  });
 });

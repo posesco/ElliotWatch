@@ -3,7 +3,9 @@ import {
   getElementCenter,
   spawnAchievementBanner,
   spawnComicBurst,
+  spawnComicPop,
   spawnFloatingReward,
+  spawnFlyingProjectile,
   triggerBaseShake,
 } from '../particles';
 
@@ -84,5 +86,17 @@ describe('Alliance comic FX engine', () => {
       toJSON: () => ({}),
     });
     expect(getElementCenter(box)).toEqual({ x: 30, y: 50 });
+  });
+
+  it('spawns comic pop onomatopoeia stickers and flying portal projectiles and cleans them up', () => {
+    spawnComicPop(120, 140, '¡BOOM!', '#ef4444');
+    spawnFlyingProjectile(40, 120, 420, 120, '❤️', '#ef4444', 500);
+
+    expect(document.querySelector('.fx-comic-pop')?.textContent).toBe('¡BOOM!');
+    expect(document.querySelector('.fx-flying-projectile')?.textContent).toBe('❤️');
+
+    vi.advanceTimersByTime(900);
+    expect(document.querySelector('.fx-comic-pop')).toBeNull();
+    expect(document.querySelector('.fx-flying-projectile')).toBeNull();
   });
 });

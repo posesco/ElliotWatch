@@ -91,6 +91,7 @@ export interface PortalDeliveryPayload {
 }
 
 export interface RocketBridgeOptions {
+  onPortalLaunch?: (payload: PortalDeliveryPayload) => void;
   onPortalDelivered?: (payload: PortalDeliveryPayload) => void;
 }
 
@@ -496,6 +497,7 @@ function triggerPortalPulse(
 
   playRocketBoostSound();
   vibrateTap();
+  options?.onPortalLaunch?.({ kind: item.id, from, to });
 
   const deliveryDelay = isReducedMotionPreferred() ? 0 : 620;
   activeDeliveryTimer = setTimeout(() => {

@@ -110,6 +110,7 @@ export function initSoundboardModal(
   let loopTimer: ReturnType<typeof setInterval> | null = null;
   let currentStep = -1;
   let lastRewardAtMs = 0;
+  let keepPlayingOnClose = false;
   let activePresetId: DjPresetGroove['id'] = DJ_PRESET_GROOVES[0]!.id;
   let currentBpm: DjTempoBpm = DJ_PRESET_GROOVES[0]!.bpm;
 
@@ -220,9 +221,14 @@ export function initSoundboardModal(
         </section>
 
         <div class="soundboard-footer">
-          <button type="button" class="sound-loop-btn" id="sound-loop-btn" data-soundboard-loop="true" aria-pressed="false">
-            ▶️ Activar Ritmo Alianza
-          </button>
+          <div class="soundboard-footer-actions">
+            <button type="button" class="sound-loop-btn" id="sound-loop-btn" data-soundboard-loop="true" aria-pressed="false">
+              ▶️ Activar Ritmo Alianza
+            </button>
+            <button type="button" class="sound-bg-toggle" id="sound-bg-toggle" aria-pressed="false" title="Mantener el beat sonando en la base al cerrar">
+              🎵 Sonar en Base
+            </button>
+          </div>
           <span class="soundboard-status" id="soundboard-status" aria-live="polite">¡Listo para mezclar a ${currentBpm} BPM!</span>
         </div>
       </div>
@@ -234,6 +240,7 @@ export function initSoundboardModal(
   const eqContainer = modalRoot.querySelector<HTMLElement>('#sound-eq-bars');
   const vuBars = Array.from(modalRoot.querySelectorAll<HTMLElement>('.dj-vu-bar'));
   const loopBtn = modalRoot.querySelector<HTMLButtonElement>('#sound-loop-btn');
+  const bgToggleBtn = modalRoot.querySelector<HTMLButtonElement>('#sound-bg-toggle');
   const statusEl = modalRoot.querySelector<HTMLElement>('#soundboard-status');
   const presetButtons = Array.from(modalRoot.querySelectorAll<HTMLButtonElement>('.dj-preset-btn'));
   const tempoButtons = Array.from(modalRoot.querySelectorAll<HTMLButtonElement>('.dj-tempo-btn'));
@@ -368,6 +375,28 @@ export function initSoundboardModal(
     }
   };
 
+  const hideFloatingDjBar = (): void => {
+    document.getElementById('dj-live-bar')?.remove();
+  };
+
+  const showFloatingDjBar = (): void => {
+    if (typeof document === 'undefined' || !document.body) return;
+    hideFloatingDjBar();
+    const bar = document.createElement('div');
+    bar.id = 'dj-live-bar';
+    bar.className = 'dj-live-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Ritmo DJ de Speakerman sonando');
+    bar.innerHTML = `
+      <span class="dj-live-label">🎧 Ritmo DJ · ${currentBpm} BPM</span>
+      <button type="button" class="dj-live-stop" id="dj-live-stop-btn" aria-label="Detener ritmo DJ">⏹️ Parar</button>
+    `;
+    bar.querySelector('#dj-live-stop-btn')?.addEventListener('click', () => {
+      stopLoop();
+    });
+    document.body.appendChild(bar);
+  };
+
   const stopLoop = (): void => {
     if (loopTimer !== null) {
       clearInterval(loopTimer);
@@ -375,6 +404,7 @@ export function initSoundboardModal(
     }
     currentStep = -1;
     clearPlayhead();
+    hideFloatingDjBar();
     document.body.classList.remove('party-beat-active');
     if (loopBtn) {
       loopBtn.textContent = '▶️ Activar Ritmo Alianza';
@@ -510,14 +540,30 @@ export function initSoundboardModal(
   }
 
   loopBtn?.addEventListener('click', toggleLoop);
+  bgToggleBtn?.addEventListener('click', () => {
+    keepPlayingOnClose = !keepPlayingOnClose;
+    vibrateTap();
+    bgToggleBtn.classList.toggle('is-active', keepPlayingOnClose);
+    bgToggleBtn.setAttribute('aria-pressed', keepPlayingOnClose ? 'true' : 'false');
+    if (statusEl) {
+      statusEl.textContent = keepPlayingOnClose
+        ? '🎵 ¡El ritmo seguirá sonando en la Base al cerrar!'
+        : '⏹️ El ritmo se detendrá al cerrar el estudio';
+    }
+  });
 
   const open = (): void => {
+    hideFloatingDjBar();
     modalRoot.hidden = false;
     modalRoot.querySelector<HTMLButtonElement>('#soundboard-close')?.focus();
   };
 
   const close = (): void => {
-    stopLoop();
+    if (!keepPlayingOnClose || loopTimer === null) {
+      stopLoop();
+    } else {
+      showFloatingDjBar();
+    }
     if (vuDecayTimer !== null) {
       clearTimeout(vuDecayTimer);
       vuDecayTimer = null;

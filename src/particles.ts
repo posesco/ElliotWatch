@@ -412,6 +412,120 @@ export function spawnAchievementBanner(icon: string, title: string): void {
 }
 
 /**
+ * Muestra una onomatopeya estilo cómic (`¡BOOM!`, `¡FLUSH!`, `¡ZAP!`, `¡TITÁN!`) que salta y rebota en `(x, y)`.
+ */
+export function spawnComicPop(
+  x: number,
+  y: number,
+  word: string,
+  color = '#fbbf24',
+): void {
+  const layer = getEffectsLayer();
+  if (!layer) return;
+
+  const existing = layer.querySelectorAll('.fx-comic-pop');
+  if (existing.length >= 6) {
+    existing[0]?.remove();
+  }
+
+  const pop = document.createElement('div');
+  pop.className = isReducedMotionPreferred() ? 'fx-comic-pop is-reduced-motion' : 'fx-comic-pop';
+  pop.textContent = word;
+  pop.style.left = `${Math.round(x)}px`;
+  pop.style.top = `${Math.round(y)}px`;
+  pop.style.setProperty('--pop-color', color);
+  const tilt = Math.round((Math.random() - 0.5) * 24);
+  pop.style.setProperty('--pop-tilt', `${tilt}deg`);
+  layer.appendChild(pop);
+
+  setTimeout(() => {
+    pop.remove();
+  }, 840);
+}
+
+/**
+ * Lanza un proyectil/cometa visible (abrazo, beat, plunger, recarga) que vuela en arco por la pantalla.
+ */
+export function spawnFlyingProjectile(
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  emoji: string,
+  color = '#a855f7',
+  durationMs = 580,
+): void {
+  if (isReducedMotionPreferred()) return;
+  const layer = getEffectsLayer();
+  if (!layer) return;
+
+  const dx = toX - fromX;
+  const dy = toY - fromY;
+  const arcPeak = -Math.min(130, Math.max(52, Math.hypot(dx, dy) * 0.28));
+
+  const comet = document.createElement('div');
+  comet.className = 'fx-flying-projectile';
+  comet.textContent = emoji;
+  comet.style.left = `${Math.round(fromX)}px`;
+  comet.style.top = `${Math.round(fromY)}px`;
+  comet.style.setProperty('--tx', `${dx.toFixed(1)}px`);
+  comet.style.setProperty('--ty', `${dy.toFixed(1)}px`);
+  comet.style.setProperty('--arc', `${arcPeak.toFixed(1)}px`);
+  comet.style.setProperty('--comet-color', color);
+  comet.style.setProperty('--comet-ms', `${durationMs}ms`);
+  layer.appendChild(comet);
+
+  // Chispas en canvas trazando el arco de vuelo
+  const trailSteps = 10;
+  for (let i = 0; i < trailSteps; i++) {
+    const t = i / (trailSteps - 1);
+    const px = fromX + dx * t;
+    const py = fromY + dy * t + arcPeak * 4 * t * (1 - t);
+    if (sparks.length < 160) {
+      sparks.push({
+        x: px,
+        y: py,
+        vx: (Math.random() - 0.5) * 70,
+        vy: -20 - Math.random() * 55,
+        size: 3 + Math.random() * 3,
+        color,
+        life: 0,
+        maxLife: 0.42 + t * 0.25,
+      });
+    }
+  }
+  ensureFxCanvasRunning();
+
+  setTimeout(() => {
+    comet.remove();
+  }, durationMs + 60);
+}
+
+/**
+ * Lluvia festiva de chispas de confeti en canvas para victorias y Modo Fiesta.
+ */
+export function spawnConfettiShower(count = 32): void {
+  if (isReducedMotionPreferred() || typeof window === 'undefined') return;
+  const w = window.innerWidth || 800;
+  const colors = ['#ef4444', '#fbbf24', '#38bdf8', '#a855f7', '#4ade80', '#f97316'];
+  const total = Math.min(48, Math.max(8, count));
+  for (let i = 0; i < total; i++) {
+    if (sparks.length >= 180) break;
+    sparks.push({
+      x: w * (0.12 + Math.random() * 0.76),
+      y: 24 + Math.random() * 60,
+      vx: (Math.random() - 0.5) * 190,
+      vy: 40 + Math.random() * 140,
+      size: 4 + Math.random() * 3.5,
+      color: colors[i % colors.length] ?? '#fbbf24',
+      life: 0,
+      maxLife: 0.95 + Math.random() * 0.65,
+    });
+  }
+  ensureFxCanvasRunning();
+}
+
+/**
  * Aplica una breve sacudida cómic a la base durante ataques combinados (desactivada con movimiento reducido).
  */
 export function triggerBaseShake(): void {

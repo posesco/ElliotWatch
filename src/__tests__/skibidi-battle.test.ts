@@ -355,4 +355,54 @@ describe('Invasión Skibidi & Astro 2.0 y cameos interactivos de La Alianza', ()
 
     battle.cleanup();
   });
+
+  it('lets Hero Powers & Alliance Combo directly blast live invaders and damage G-Toilet 4.0', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    const laserSpy = vi.spyOn(particles, 'spawnLaserBeam');
+    const layer = document.getElementById('battle-layer')!;
+    const hud = document.getElementById('wave-hud-slot')!;
+    const startBtn = document.getElementById('start-wave-btn')!;
+    const onFlush = vi.fn();
+
+    const battle = initSkibidiBattle(layer, hud, startBtn, { onFlush });
+    battle.startWave();
+    vi.advanceTimersByTime(2500);
+
+    const beforeCount = layer.querySelectorAll('.skibidi-target').length;
+    expect(beforeCount).toBeGreaterThanOrEqual(2);
+
+    const hits = battle.blastByHeroPower({ x: 100, y: 200 }, 'co', 2, false);
+    expect(hits).toBe(2);
+    expect(laserSpy).toHaveBeenCalled();
+    expect(onFlush).toHaveBeenCalledTimes(2);
+
+    battle.cleanup();
+  });
+
+  it('supports catchable Alliance supply crates (+50% overdrive, +5s time) and summoning unlocked allies in HUD', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    const layer = document.getElementById('battle-layer')!;
+    const hud = document.getElementById('wave-hud-slot')!;
+    const startBtn = document.getElementById('start-wave-btn')!;
+
+    const battle = initSkibidiBattle(layer, hud, startBtn);
+    battle.startWave();
+
+    const odCrate = battle.spawnPowerupCrate('overdrive');
+    expect(odCrate).not.toBeNull();
+    odCrate!.click();
+    expect(hud.textContent).toContain('⚡ OVERDRIVE 50%');
+
+    const timeCrate = battle.spawnPowerupCrate('time');
+    timeCrate!.click();
+    expect(hud.textContent).toContain('⏱ 35s');
+
+    const allyBtn = hud.querySelector<HTMLButtonElement>('#wave-ally-btn')!;
+    expect(allyBtn.disabled).toBe(false);
+    allyBtn.click();
+    expect(allyBtn.disabled).toBe(true);
+    expect(allyBtn.textContent).toContain('Refuerzo (7s)');
+
+    battle.cleanup();
+  });
 });
