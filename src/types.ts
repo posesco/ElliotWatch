@@ -1,8 +1,8 @@
 export type ClockPrefix = 'co' | 'es';
 
-export type Emotion = 'feliz' | 'triste' | 'ira' | 'miedo' | 'asco' | 'sorpresa';
-
 export type EvolutionLevel = 1 | 2 | 3;
+
+export type TvScreenMode = 'normal' | 'red' | 'purple' | 'orange' | 'happy';
 
 export type DayFilter = 'all' | 'weekdays' | 'weekend';
 
@@ -49,7 +49,6 @@ export interface FormattedClockDisplay {
 
 export interface ClockConfig {
   starsCount: number;
-  emocionesCiclo: readonly Emotion[];
   timezones: Record<ClockPrefix, string>;
 }
 
@@ -69,7 +68,6 @@ export interface AnalogClockElements {
 export interface ClockDOMElements {
   column: HTMLElement | null;
   container: HTMLElement | null;
-  emotionPickerSlot?: HTMLElement | null;
   evolutionSlot?: HTMLElement | null;
   personLabel?: HTMLElement | null;
   card: HTMLElement | null;
@@ -99,11 +97,13 @@ export type AchievementId =
   | 'titan-combo'
   | 'clock-master'
   | 'dj-speakerman'
-  | 'base-explorer';
+  | 'base-explorer'
+  | 'boss-buster';
 
 export type AllianceStatKey =
   | 'portalsSent'
   | 'skibidisFlushed'
+  | 'bossesDefeated'
   | 'clockSolved'
   | 'combosTriggered'
   | 'powersUsed'
@@ -112,6 +112,7 @@ export type AllianceStatKey =
 export interface AllianceStats {
   portalsSent: number;
   skibidisFlushed: number;
+  bossesDefeated: number;
   bestWaveScore: number;
   clockSolved: number;
   clockStreak: number;
@@ -142,6 +143,24 @@ export interface AchievementMeta {
   icon: string;
   title: string;
   description: string;
+}
+
+export type AllianceAllyId =
+  | 'titan-cameraman'
+  | 'plungerman'
+  | 'tv-woman'
+  | 'speakerwoman'
+  | 'dj-speakerman'
+  | 'astro-trophy';
+
+export interface AllianceAllyMeta {
+  id: AllianceAllyId;
+  icon: string;
+  name: string;
+  faction: string;
+  quote: string;
+  minEnergy: number;
+  color: string;
 }
 
 export interface TogetherStatus {

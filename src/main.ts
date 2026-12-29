@@ -11,31 +11,29 @@ import {
   toggleMuted,
 } from './audio';
 import {
-  EMOTION_META,
   getCharacterTitle,
-  getCurrentEmotion,
   getCurrentEvolution,
   getStoredEvolution,
   handleAvatarInteraction,
   handleEvolutionInteraction,
   loadAvatars,
   reactToPortalPayload,
-  renderEmotionPicker,
   renderEvolutionControls,
   renderHeroPowerButton,
-  setEmotion,
   setEvolution,
-  syncEmotionPickerState,
+  setTvScreenMode,
   triggerHeroPower,
 } from './avatars';
 import { initClockGameModal } from './clock-game';
 import { CONFIG } from './config';
+import { vibrateTap } from './haptics';
 import { initHqModal } from './hq-modal';
 import {
   getElementCenter,
   spawnAchievementBanner,
   spawnComicBurst,
   spawnFloatingReward,
+  spawnShockwave,
 } from './particles';
 import {
   addEnergy,
@@ -74,20 +72,20 @@ import {
 import type {
   ClockDOMElements,
   ClockPrefix,
-  Emotion,
   EvolutionLevel,
   ScheduleConfig,
   ZonedTime,
 } from './types';
 
 let activeSpeakingTimer: ReturnType<typeof setTimeout> | null = null;
+let lastRenderedSecondKey = -1;
+let lastHandFrameMs = 0;
 
 function getClockDOMElements(prefix: ClockPrefix): ClockDOMElements {
   const analogContainer = document.getElementById(`analog-${prefix}`);
   return {
     column: document.getElementById(`col-${prefix}`),
     container: document.querySelector<HTMLElement>(`#col-${prefix} .avatar-container`),
-    emotionPickerSlot: document.getElementById(`emotions-${prefix}`),
     evolutionSlot: document.getElementById(`evolution-${prefix}`),
     personLabel: document.getElementById(`person-label-${prefix}`),
     card: document.getElementById(`card-${prefix}`),
@@ -130,7 +128,7 @@ function updateSoundToggleUI(muted: boolean): void {
     icon.textContent = muted ? '🔇' : '🔊';
   }
   if (label) {
-    label.textContent = muted ? 'Silenciado' : 'Sonido activo';
+    label.textContent = muted ? 'Silencio' : 'Sonido';
   }
 }
 
@@ -174,6 +172,8 @@ function handleCardActivation(
   const { card, column } = clocks[prefix];
   if (!card) return;
 
+  vibrateTap();
+
   const pulseTargets = card.querySelectorAll<HTMLElement>(
     '.time-display, .analog-clock-container',
   );
@@ -214,7 +214,7 @@ function setupInteractions(
   const prefixes: ClockPrefix[] = ['co', 'es'];
 
   for (const prefix of prefixes) {
-    const { column, container, emotionPickerSlot, evolutionSlot, card } = clocks[prefix];
+    const { column, container, evolutionSlot, card } = clocks[prefix];
 
     if (evolutionSlot) {
       renderEvolutionControls(
@@ -237,17 +237,6 @@ function setupInteractions(
           }
         });
       });
-    }
-
-    if (emotionPickerSlot) {
-      renderEmotionPicker(
-        emotionPickerSlot,
-        prefix,
-        getCurrentEmotion(container ?? column),
-        (selectedEmotion) => {
-          handleAvatarInteraction(clocks, prefix, selectedEmotion);
-        },
-      );
     }
 
     if (container) {
@@ -312,16 +301,13 @@ export function formatCardAriaLabel(
 export function formatColumnAriaLabel(
   prefix: ClockPrefix,
   isAwake: boolean,
-  emotion: Emotion,
   evolutionLevel: EvolutionLevel = 1,
 ): string {
   const location = prefix === 'co' ? 'en Colombia' : 'en España';
   const character = getCharacterTitle(prefix, evolutionLevel);
-  if (!isAwake) {
-    return `Reloj de ${character} ${location} (durmiendo)`;
-  }
-  const emotionLabel = EMOTION_META[emotion]?.label ?? emotion;
-  return `Reloj de ${character} ${location} (despierto, ${emotionLabel})`;
+  return isAwake
+    ? `Reloj de ${character} ${location} (despierto)`
+    : `Reloj de ${character} ${location} (durmiendo)`;
 }
 
 function isReducedMotionPreferred(): boolean {
@@ -332,7 +318,7 @@ function isReducedMotionPreferred(): boolean {
   );
 }
 
-function updateClockUI(
+function updateClockFullUI(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   schedule: ScheduleConfig,
   prefix: ClockPrefix,
@@ -358,16 +344,11 @@ function updateClockUI(
       clock.card.classList.remove('theme-day');
     }
 
-    const currentEmotion = getCurrentEmotion(clock.container ?? clock.column);
     const currentEvo = getCurrentEvolution(clock.container ?? clock.column);
-    if (!clock.container?.classList.contains('sleep-nuzzle')) {
-      syncEmotionPickerState(clock.column, currentEmotion, !display.isAwake);
-    }
-
     updateAttributeIfChanged(
       clock.column,
       'aria-label',
-      formatColumnAriaLabel(prefix, display.isAwake, currentEmotion, currentEvo),
+      formatColumnAriaLabel(prefix, display.isAwake, currentEvo),
     );
     updateAttributeIfChanged(
       clock.card,
@@ -400,6 +381,20 @@ function updateClockUI(
   return zoned;
 }
 
+function updateAnalogHandsOnly(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  effectiveNow: Date,
+): void {
+  const smoothSeconds = !isReducedMotionPreferred();
+  for (const prefix of ['co', 'es'] as const) {
+    const clock = clocks[prefix];
+    if (!clock.analogClock) continue;
+    const zoned = getTimeByZone(CONFIG.timezones[prefix], effectiveNow);
+    const angles = calculateHandAngles(zoned, smoothSeconds);
+    updateAnalogClock(clock.analogClock, angles);
+  }
+}
+
 function updateHudEnergyUI(): void {
   const progress = loadProgress();
   const rank = getAllianceRank(progress.energy);
@@ -414,16 +409,30 @@ let lastPortalRewardAtMs = 0;
 function updateAllClocks(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   schedule: ScheduleConfig,
+  forceFull = false,
 ): void {
   const effectiveNow = getEffectiveDate();
-  document.body.classList.toggle('time-travel-active', isTimeTraveling());
+  const secondKey = Math.floor(effectiveNow.getTime() / 1000);
 
-  const coZoned = updateClockUI(clocks, schedule, 'co', effectiveNow);
-  const esZoned = updateClockUI(clocks, schedule, 'es', effectiveNow);
-  updateRocketBridgeTimeDiff(coZoned, esZoned);
+  if (forceFull || secondKey !== lastRenderedSecondKey) {
+    lastRenderedSecondKey = secondKey;
+    document.body.classList.toggle('time-travel-active', isTimeTraveling());
 
-  const together = computeTogetherStatus(schedule, coZoned, esZoned);
-  updateTogetherBadgeUI(together);
+    const coZoned = updateClockFullUI(clocks, schedule, 'co', effectiveNow);
+    const esZoned = updateClockFullUI(clocks, schedule, 'es', effectiveNow);
+    updateRocketBridgeTimeDiff(coZoned, esZoned);
+
+    const together = computeTogetherStatus(schedule, coZoned, esZoned);
+    updateTogetherBadgeUI(together);
+    return;
+  }
+
+  // Entre segundos: solo rotar las manecillas analógicas a ~15 fps suaves (ahorra 85%+ de CPU en tablet)
+  const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (!isReducedMotionPreferred() && nowPerf - lastHandFrameMs >= 66) {
+    lastHandFrameMs = nowPerf;
+    updateAnalogHandsOnly(clocks, effectiveNow);
+  }
 }
 
 async function init(): Promise<void> {
@@ -446,8 +455,7 @@ async function init(): Promise<void> {
 
   let schedule: ScheduleConfig = DEFAULT_SCHEDULE;
 
-  setEmotion(clocks, 'co', 'feliz');
-  setEmotion(clocks, 'es', 'feliz');
+  setTvScreenMode(clocks, 'normal');
   setEvolution(clocks, 'co', getStoredEvolution('co'));
   setEvolution(clocks, 'es', getStoredEvolution('es'));
 
@@ -484,7 +492,7 @@ async function init(): Promise<void> {
   setSceneBackdrop(starsContainer, initialProgress.selectedBackdrop);
   const timeMachine = initTimeMachineBar(timeMachineDock, {
     initialBackdrop: initialProgress.selectedBackdrop,
-    onTimeChange: () => updateAllClocks(clocks, schedule),
+    onTimeChange: () => updateAllClocks(clocks, schedule, true),
     onBackdropChange: (backdrop) => {
       setSceneBackdrop(starsContainer, backdrop);
       setSelectedBackdrop(backdrop);
@@ -503,6 +511,7 @@ async function init(): Promise<void> {
       const targetEl = clocks[to].container ?? clocks[to].column;
       const center = getElementCenter(targetEl);
       const item = PORTAL_PAYLOAD_BY_ID[kind];
+      spawnShockwave(center.x, center.y, to === 'co' ? '#ef4444' : '#a855f7', 140, 6);
       spawnComicBurst(center.x, center.y, {
         emojis: [item.emoji, '⚡', '✨'],
         count: 14,
@@ -523,8 +532,12 @@ async function init(): Promise<void> {
   setupSoundToggle(clocks);
   setupInteractions(clocks, () => schedule);
 
+  updateAllClocks(clocks, schedule, true);
+
   const tick = (): void => {
-    updateAllClocks(clocks, schedule);
+    if (typeof document === 'undefined' || !document.hidden) {
+      updateAllClocks(clocks, schedule);
+    }
     requestAnimationFrame(tick);
   };
 

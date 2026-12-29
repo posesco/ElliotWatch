@@ -1,30 +1,38 @@
 import {
   playComboBeamSound,
-  playEmotionSound,
   playEvolutionSound,
   playSleepSound,
   playSonicBlastSound,
   playTvHypnoBeamSound,
 } from './audio';
-import { CONFIG } from './config';
-import { getElementCenter, spawnComicBurst, spawnFloatingReward, triggerBaseShake } from './particles';
+import { vibrateBlast, vibrateTap, vibrateVictory } from './haptics';
+import {
+  getElementCenter,
+  spawnComicBurst,
+  spawnFloatingReward,
+  spawnLaserBeam,
+  spawnShockwave,
+  triggerBaseShake,
+} from './particles';
 import { PORTAL_PAYLOAD_BY_ID } from './space-scene';
 import type {
   ClockDOMElements,
   ClockPrefix,
-  Emotion,
   EvolutionLevel,
   PortalPayloadKind,
+  TvScreenMode,
 } from './types';
-
-export interface EmotionMeta {
-  emoji: string;
-  label: string;
-}
 
 export interface EvolutionMeta {
   name: string;
   shortLabel: string;
+}
+
+export interface TvScreenMeta {
+  kaomoji: string;
+  label: string;
+  bubble: string;
+  color: string;
 }
 
 export const EVOLUTION_STORAGE_KEY = 'elliot-watch-evolutions';
@@ -33,25 +41,58 @@ export const EVOLUTION_LEVELS: readonly EvolutionLevel[] = [1, 2, 3];
 
 export const EVOLUTION_META: Record<ClockPrefix, Record<EvolutionLevel, EvolutionMeta>> = {
   co: {
-    1: { name: 'Speakerman', shortLabel: 'Normal' },
+    1: { name: 'Speakerman', shortLabel: 'Base' },
     2: { name: 'Dark Speakerman', shortLabel: 'Dark' },
     3: { name: 'Titan Speakerman', shortLabel: 'Titán' },
   },
   es: {
-    1: { name: 'TV Man', shortLabel: 'Normal' },
+    1: { name: 'TV Man', shortLabel: 'Base' },
     2: { name: 'Large TV Man', shortLabel: 'Large' },
     3: { name: 'Titan TV Man', shortLabel: 'Titán' },
   },
 };
 
-export const EMOTION_META: Record<Emotion, EmotionMeta> = {
-  feliz: { emoji: '😊', label: '¡Feliz!' },
-  sorpresa: { emoji: '😮', label: '¡Sorpresa!' },
-  triste: { emoji: '😢', label: 'Triste' },
-  ira: { emoji: '😠', label: 'Enojado' },
-  miedo: { emoji: '😨', label: 'Asustado' },
-  asco: { emoji: '🤢', label: 'Asco' },
+export const TV_SCREEN_CYCLE: readonly TvScreenMode[] = ['normal', 'red', 'purple', 'orange'];
+
+export const TV_SCREEN_META: Record<TvScreenMode, TvScreenMeta> = {
+  normal: {
+    kaomoji: ':3',
+    label: 'Modo Alianza',
+    bubble: '📺 :3 ¡Señal TV lista!',
+    color: '#c084fc',
+  },
+  red: {
+    kaomoji: '>:)',
+    label: 'Pantalla Roja',
+    bubble: '🔴 >:) ¡PANTALLA ROJA TITÁN!',
+    color: '#ef4444',
+  },
+  purple: {
+    kaomoji: 'O_O',
+    label: 'Pantalla Púrpura',
+    bubble: '💜 O_O ¡HIPNOSIS PÚRPURA!',
+    color: '#a855f7',
+  },
+  orange: {
+    kaomoji: '>▽<',
+    label: 'Rayo Naranja',
+    bubble: '🔥 >▽< ¡NÚCLEO NARANJA!',
+    color: '#f97316',
+  },
+  happy: {
+    kaomoji: '^ω^',
+    label: 'Modo Feliz',
+    bubble: '📺 ^ω^ ¡Señal recibida!',
+    color: '#4ade80',
+  },
 };
+
+const SPEAKERMAN_TAP_LINES: readonly string[] = [
+  '🔊 ¡BOOM! ¡Bajo Speakerman al máximo!',
+  '🔊 ¡Nadie para el ritmo de La Alianza!',
+  '🔊 ¡Onda sónica lista contra los Skibidi!',
+  '🔊 ¡Sube el volumen, campeón!',
+];
 
 const AVATAR_SOURCES: ReadonlyArray<{ prefix: ClockPrefix; path: string }> = [
   { prefix: 'co', path: 'assets/elliot.svg' },
@@ -60,6 +101,11 @@ const AVATAR_SOURCES: ReadonlyArray<{ prefix: ClockPrefix; path: string }> = [
 
 const reactionTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
 const evolutionTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
+const bubbleTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
+const powerTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
+const lastAwakePowerAt: Record<ClockPrefix, number> = { co: 0, es: 0 };
+let comboFxTimer: ReturnType<typeof setTimeout> | null = null;
+let speakermanLineIndex = 0;
 
 /**
  * Lee el nivel de evolución guardado en localStorage para un personaje (por defecto 1).
@@ -112,6 +158,50 @@ export function getCurrentEvolution(element: HTMLElement | null): EvolutionLevel
 }
 
 /**
+ * Obtiene el modo CRT actual de Papá TV Man.
+ */
+export function getTvScreenMode(element: HTMLElement | null): TvScreenMode {
+  if (!element) return 'normal';
+  for (const mode of ['red', 'purple', 'orange', 'happy', 'normal'] as const) {
+    if (element.classList.contains(`crt-${mode}`)) {
+      return mode;
+    }
+  }
+  return 'normal';
+}
+
+/**
+ * Aplica un modo CRT auténtico de TV Man (normal `:3`, red `>:)`, purple `O_O`, orange `>▽<`, happy `^ω^`).
+ */
+export function setTvScreenMode(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  mode: TvScreenMode,
+): void {
+  const { container, column } = clocks.es;
+  if (!container && !column) return;
+
+  for (const m of ['normal', 'red', 'purple', 'orange', 'happy'] as const) {
+    container?.classList.remove(`crt-${m}`);
+    column?.classList.remove(`crt-${m}`);
+  }
+  container?.classList.add(`crt-${mode}`);
+  column?.classList.add(`crt-${mode}`);
+}
+
+/**
+ * Cicla entre los modos de pantalla CRT de TV Man (`normal` -> `red` -> `purple` -> `orange` -> `normal`).
+ */
+export function cycleTvScreenMode(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+): TvScreenMode {
+  const current = getTvScreenMode(clocks.es.container ?? clocks.es.column);
+  const idx = TV_SCREEN_CYCLE.indexOf(current);
+  const next = TV_SCREEN_CYCLE[(idx + 1) % TV_SCREEN_CYCLE.length] ?? 'normal';
+  setTvScreenMode(clocks, next);
+  return next;
+}
+
+/**
  * Devuelve el nombre completo temático según el prefijo y el nivel de evolución.
  */
 export function getCharacterTitle(prefix: ClockPrefix, level: EvolutionLevel): string {
@@ -138,7 +228,7 @@ export function syncEvolutionControlsState(
   if (cycleBtn) {
     const nextLevel: EvolutionLevel = level === 3 ? 1 : ((level + 1) as EvolutionLevel);
     const nextName = EVOLUTION_META[prefix][nextLevel].name;
-    cycleBtn.textContent = level === 3 ? '↺ Forma base' : `⚡ Evolucionar`;
+    cycleBtn.textContent = level === 3 ? '↺ Base' : '⚡ Subir';
     cycleBtn.setAttribute(
       'aria-label',
       level === 3 ? `Volver a ${nextName}` : `Evolucionar a ${nextName}`,
@@ -148,7 +238,7 @@ export function syncEvolutionControlsState(
 }
 
 /**
- * Renderiza el control interactivo de evolución (botón principal Evolucionar + 3 niveles).
+ * Renderiza el control táctil de evolución (botón subir + 3 etapas).
  */
 export function renderEvolutionControls(
   container: HTMLElement,
@@ -172,7 +262,7 @@ export function renderEvolutionControls(
   cycleBtn.type = 'button';
   cycleBtn.className = 'evo-cycle-btn';
   cycleBtn.id = `evo-cycle-${prefix}`;
-  cycleBtn.textContent = currentLevel === 3 ? '↺ Forma base' : '⚡ Evolucionar';
+  cycleBtn.textContent = currentLevel === 3 ? '↺ Base' : '⚡ Subir';
   cycleBtn.addEventListener('click', (event) => {
     event.stopPropagation();
     onCycle();
@@ -264,8 +354,7 @@ export function cycleEvolution(
 }
 
 /**
- * Gestiona la transformación de evolución: actualiza el nivel, persiste en localStorage,
- * dispara el destello de poder `.evolution-surge` y reproduce el efecto sonoro correspondiente.
+ * Gestiona la transformación de evolución con sonido, vibración y onda expansiva.
  */
 export function handleEvolutionInteraction(
   clocks: Record<ClockPrefix, ClockDOMElements>,
@@ -279,6 +368,7 @@ export function handleEvolutionInteraction(
       : cycleEvolution(clocks, prefix);
 
   saveStoredEvolution(prefix, nextLevel);
+  vibrateBlast();
 
   const existingTimer = evolutionTimers.get(prefix);
   if (existingTimer !== undefined) {
@@ -297,6 +387,8 @@ export function handleEvolutionInteraction(
     column.classList.add('is-evolving');
   }
 
+  const center = getElementCenter(container ?? column);
+  spawnShockwave(center.x, center.y, prefix === 'co' ? '#ef4444' : '#a855f7', 165, 7);
   playEvolutionSound(nextLevel, prefix);
 
   const timer = setTimeout(() => {
@@ -311,7 +403,6 @@ export function handleEvolutionInteraction(
 
 /**
  * Carga los SVGs de los avatares desde archivos externos e inyecta en el DOM.
- * Asegura que el SVG interno sea decorativo (`aria-hidden="true"`).
  */
 export async function loadAvatars(clocks: Record<ClockPrefix, ClockDOMElements>): Promise<void> {
   await Promise.all(
@@ -339,165 +430,16 @@ export async function loadAvatars(clocks: Record<ClockPrefix, ClockDOMElements>)
 }
 
 /**
- * Obtiene la emoción actual a partir de las clases CSS del contenedor o columna.
- */
-export function getCurrentEmotion(element: HTMLElement | null): Emotion {
-  if (!element) return 'feliz';
-  return (
-    CONFIG.emocionesCiclo.find((emotion) => element.classList.contains(`emotion-${emotion}`)) ??
-    'feliz'
-  );
-}
-
-/**
- * Sincroniza el estado visual y accesible de la barra de emociones (botón activo y etiqueta)
- * según la emoción actual y si el personaje está dormido.
- */
-export function syncEmotionPickerState(
-  column: HTMLElement,
-  emotion: Emotion,
-  isAsleep: boolean,
-): void {
-  const picker = column.classList.contains('emotion-picker')
-    ? column
-    : column.querySelector<HTMLElement>('.emotion-picker');
-
-  if (picker) {
-    picker.classList.toggle('is-asleep', isAsleep);
-  }
-
-  const statusPill = column.querySelector<HTMLElement>('.emotion-status-pill');
-  if (statusPill) {
-    const meta = EMOTION_META[emotion] ?? EMOTION_META.feliz;
-    const expectedText = isAsleep ? '😴 Durmiendo' : `${meta.emoji} ${meta.label}`;
-    statusPill.classList.remove('is-nuzzling');
-    if (statusPill.textContent !== expectedText) {
-      statusPill.textContent = expectedText;
-    }
-  }
-
-  const buttons = column.querySelectorAll<HTMLButtonElement>('.emotion-btn');
-  for (const button of buttons) {
-    const isSelected = button.dataset.emotion === emotion;
-    const pressedValue = isSelected ? 'true' : 'false';
-    if (button.getAttribute('aria-pressed') !== pressedValue) {
-      button.setAttribute('aria-pressed', pressedValue);
-    }
-    button.classList.toggle('active', isSelected && !isAsleep);
-  }
-}
-
-/**
- * Renderiza la barra interactiva de emociones (6 botones de emoji + etiqueta de estado).
- */
-export function renderEmotionPicker(
-  container: HTMLElement,
-  prefix: ClockPrefix,
-  currentEmotion: Emotion,
-  onSelect: (emotion: Emotion) => void,
-): void {
-  container.innerHTML = '';
-
-  const picker = document.createElement('div');
-  picker.className = 'emotion-picker';
-  picker.id = `emotion-picker-${prefix}`;
-  picker.setAttribute('role', 'group');
-  picker.setAttribute('aria-label', 'Cambiar emoción');
-
-  const statusPill = document.createElement('div');
-  statusPill.className = 'emotion-status-pill';
-  statusPill.id = `emotion-status-${prefix}`;
-  statusPill.setAttribute('aria-live', 'polite');
-
-  const meta = EMOTION_META[currentEmotion] ?? EMOTION_META.feliz;
-  statusPill.textContent = `${meta.emoji} ${meta.label}`;
-
-  const btnList = document.createElement('div');
-  btnList.className = 'emotion-btn-list';
-
-  for (const emotion of CONFIG.emocionesCiclo) {
-    const emotionMeta = EMOTION_META[emotion];
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'emotion-btn';
-    button.dataset.emotion = emotion;
-    button.textContent = emotionMeta.emoji;
-    button.setAttribute('aria-label', emotionMeta.label);
-    button.setAttribute('title', emotionMeta.label);
-    const isSelected = emotion === currentEmotion;
-    button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-    if (isSelected) {
-      button.classList.add('active');
-    }
-
-    button.addEventListener('click', (event) => {
-      event.stopPropagation();
-      onSelect(emotion);
-    });
-
-    btnList.appendChild(button);
-  }
-
-  picker.appendChild(statusPill);
-  picker.appendChild(btnList);
-  container.appendChild(picker);
-}
-
-/**
- * Cambia la emoción de un personaje y sincroniza tanto el contenedor como la columna.
- */
-export function setEmotion(
-  clocks: Record<ClockPrefix, ClockDOMElements>,
-  prefix: ClockPrefix,
-  emotion: Emotion,
-): void {
-  const { container, column } = clocks[prefix];
-  if (!container && !column) return;
-
-  for (const e of CONFIG.emocionesCiclo) {
-    container?.classList.remove(`emotion-${e}`);
-    column?.classList.remove(`emotion-${e}`);
-  }
-
-  container?.classList.add(`emotion-${emotion}`);
-  column?.classList.add(`emotion-${emotion}`);
-
-  if (column) {
-    syncEmotionPickerState(column, emotion, column.classList.contains('asleep'));
-  }
-}
-
-/**
- * Avanza a la siguiente emoción del ciclo para el personaje indicado.
- */
-export function cycleEmotion(
-  clocks: Record<ClockPrefix, ClockDOMElements>,
-  prefix: ClockPrefix,
-): Emotion {
-  const { container, column } = clocks[prefix];
-  const currentEmotion = getCurrentEmotion(container ?? column);
-  const currentIndex = CONFIG.emocionesCiclo.indexOf(currentEmotion);
-  const nextIndex = (currentIndex + 1) % CONFIG.emocionesCiclo.length;
-  const nextEmotion = CONFIG.emocionesCiclo[nextIndex] ?? 'feliz';
-
-  setEmotion(clocks, prefix, nextEmotion);
-  return nextEmotion;
-}
-
-/**
- * Gestiona la interacción con un avatar o con su selector de emociones:
- * - Si está `.asleep`: respeta el sueño (no despierta ni cambia la emoción), activa `.sleep-nuzzle`,
- *   muestra `💤 Shhh... está durmiendo` y reproduce el sonido de cuna.
- * - Si está `.awake`: cambia o cicla la emoción, activa `.avatar-bounce`, sincroniza el selector
- *   y reproduce el sonido de la emoción correspondiente.
+ * Interacción directa al tocar un avatar (SIN selector de estados de ánimo):
+ * - Si está `.asleep`: respeta el sueño (`.sleep-nuzzle`, burbuja silenciosa y sonido suave).
+ * - Si es Elliot Speakerman despierto: dispara un Pulso Sónico táctil con onda expansiva y frase épica.
+ * - Si es Papá TV Man despierto: cicla su pantalla CRT auténtica (`:3`, Pantalla Roja, Púrpura, Naranja).
  */
 export function handleAvatarInteraction(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   prefix: ClockPrefix,
-  targetEmotion?: Emotion,
-): Emotion {
+): TvScreenMode | 'sonic-pulse' | 'asleep' {
   const { column, container } = clocks[prefix];
-  const currentEmotion = getCurrentEmotion(container ?? column);
   const isAsleep = column?.classList.contains('asleep') ?? false;
 
   const existingTimer = reactionTimers.get(prefix);
@@ -512,35 +454,18 @@ export function handleAvatarInteraction(
       void container.offsetWidth;
       container.classList.add('sleep-nuzzle');
     }
-
-    const statusPill = column?.querySelector<HTMLElement>('.emotion-status-pill');
-    if (statusPill) {
-      statusPill.textContent = '💤 Shhh... está durmiendo';
-      statusPill.classList.add('is-nuzzling');
-    }
-
+    showAvatarBubble(clocks, prefix, '💤 Shhh... recargando energía', 'dream');
     playSleepSound();
 
     const timer = setTimeout(() => {
       container?.classList.remove('sleep-nuzzle');
-      if (column) {
-        syncEmotionPickerState(
-          column,
-          getCurrentEmotion(container ?? column),
-          column.classList.contains('asleep'),
-        );
-      }
       reactionTimers.delete(prefix);
-    }, 2000);
+    }, 1800);
     reactionTimers.set(prefix, timer);
-
-    return currentEmotion;
+    return 'asleep';
   }
 
-  const nextEmotion =
-    targetEmotion !== undefined
-      ? (setEmotion(clocks, prefix, targetEmotion), targetEmotion)
-      : cycleEmotion(clocks, prefix);
+  vibrateTap();
 
   if (container) {
     container.classList.remove('sleep-nuzzle', 'avatar-bounce');
@@ -548,25 +473,47 @@ export function handleAvatarInteraction(
     container.classList.add('avatar-bounce');
   }
 
-  if (column) {
-    syncEmotionPickerState(column, nextEmotion, false);
+  const center = getElementCenter(container ?? column);
+  const evoLevel = getCurrentEvolution(container ?? column);
+
+  if (prefix === 'co') {
+    const line = SPEAKERMAN_TAP_LINES[speakermanLineIndex % SPEAKERMAN_TAP_LINES.length]!;
+    speakermanLineIndex += 1;
+    playSonicBlastSound(evoLevel);
+    spawnShockwave(center.x, center.y, '#ef4444', 135, 6);
+    spawnComicBurst(center.x, center.y, {
+      emojis: ['🔊', '💥', '⚡'],
+      colors: ['#ef4444', '#fbbf24', '#f8fafc'],
+      count: 10,
+    });
+    showAvatarBubble(clocks, 'co', line, 'speakerman');
+
+    const timer = setTimeout(() => {
+      container?.classList.remove('avatar-bounce');
+      reactionTimers.delete(prefix);
+    }, 620);
+    reactionTimers.set(prefix, timer);
+    return 'sonic-pulse';
   }
 
-  playEmotionSound(nextEmotion);
+  const nextMode = cycleTvScreenMode(clocks);
+  const meta = TV_SCREEN_META[nextMode];
+  playTvHypnoBeamSound(evoLevel);
+  spawnShockwave(center.x, center.y, meta.color, 135, 6);
+  spawnComicBurst(center.x, center.y, {
+    emojis: ['📺', '⚡', '✨'],
+    colors: [meta.color, '#f8fafc', '#fbbf24'],
+    count: 10,
+  });
+  showAvatarBubble(clocks, 'es', meta.bubble, 'tvman');
 
   const timer = setTimeout(() => {
     container?.classList.remove('avatar-bounce');
     reactionTimers.delete(prefix);
-  }, 650);
+  }, 620);
   reactionTimers.set(prefix, timer);
-
-  return nextEmotion;
+  return nextMode;
 }
-
-const bubbleTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
-const powerTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
-const lastAwakePowerAt: Record<ClockPrefix, number> = { co: 0, es: 0 };
-let comboFxTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function resetPowerComboState(): void {
   lastAwakePowerAt.co = 0;
@@ -574,7 +521,7 @@ export function resetPowerComboState(): void {
 }
 
 /**
- * Muestra una burbuja de diálogo cómic encima del avatar indicado durante 3.2 s.
+ * Muestra una burbuja de diálogo cómic encima del avatar indicado durante 3 s.
  */
 export function showAvatarBubble(
   clocks: Record<ClockPrefix, ClockDOMElements>,
@@ -605,7 +552,7 @@ export function showAvatarBubble(
   const timer = setTimeout(() => {
     bubble?.classList.remove('is-visible');
     bubbleTimers.delete(prefix);
-  }, 3200);
+  }, 3000);
   bubbleTimers.set(prefix, timer);
 }
 
@@ -636,8 +583,15 @@ export function reactToPortalPayload(
     return;
   }
 
-  const nextEmotion: Emotion = kind === 'titan-charge' || kind === 'plunger' ? 'sorpresa' : 'feliz';
-  setEmotion(clocks, recipient, nextEmotion);
+  vibrateTap();
+
+  if (recipient === 'es') {
+    setTvScreenMode(clocks, 'happy');
+    playTvHypnoBeamSound(1);
+  } else {
+    playSonicBlastSound(1);
+  }
+
   showAvatarBubble(
     clocks,
     recipient,
@@ -651,11 +605,10 @@ export function reactToPortalPayload(
     container.classList.add('avatar-bounce');
     setTimeout(() => container.classList.remove('avatar-bounce'), 650);
   }
-  playEmotionSound(nextEmotion);
 }
 
 /**
- * Renderiza el botón de poder especial de cada héroe (Onda Sónica / Rayo TV) dentro de `.evolution-bar`.
+ * Renderiza el botón de poder especial de cada héroe (Onda Sónica / Pantalla Roja TV) dentro de `.evolution-bar`.
  */
 export function renderHeroPowerButton(
   evolutionSlot: HTMLElement | null,
@@ -676,7 +629,7 @@ export function renderHeroPowerButton(
       'aria-label',
       prefix === 'co'
         ? 'Activar Onda Sónica de Elliot Speakerman'
-        : 'Activar Rayo Hipnótico de Papá TV Man',
+        : 'Activar Pantalla Roja y Rayo de Papá TV Man',
     );
     powerBtn.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -693,7 +646,7 @@ export interface HeroPowerOutcome {
 
 /**
  * Dispara el poder especial de Elliot Speakerman o Papá TV Man.
- * Si ambos poderes despiertos se disparan en menos de 4.5 s, activa el ¡COMBO DE LA ALIANZA!
+ * Si ambos poderes despiertos se disparan en menos de 5 s, activa el ¡COMBO TITÁN DE LA ALIANZA!
  */
 export function triggerHeroPower(
   clocks: Record<ClockPrefix, ClockDOMElements>,
@@ -717,6 +670,7 @@ export function triggerHeroPower(
     return outcome;
   }
 
+  vibrateBlast();
   const evoLevel = getCurrentEvolution(container ?? column);
   const powerClass = prefix === 'co' ? 'power-sonic-active' : 'power-tv-active';
 
@@ -732,6 +686,7 @@ export function triggerHeroPower(
   const center = getElementCenter(container ?? column);
   if (prefix === 'co') {
     playSonicBlastSound(evoLevel);
+    spawnShockwave(center.x, center.y, '#ef4444', 200, 8);
     spawnComicBurst(center.x, center.y, {
       emojis: ['🔊', '💥', '⚡'],
       colors: ['#ef4444', '#fbbf24', '#ffffff'],
@@ -745,17 +700,20 @@ export function triggerHeroPower(
           : '🔊 ¡BOOM! ¡Onda Sónica activada!';
     showAvatarBubble(clocks, 'co', text, 'speakerman');
   } else {
+    setTvScreenMode(clocks, evoLevel === 3 ? 'red' : evoLevel === 2 ? 'orange' : 'purple');
     playTvHypnoBeamSound(evoLevel);
+    const beamColor = evoLevel === 3 ? '#ef4444' : evoLevel === 2 ? '#f97316' : '#a855f7';
+    spawnShockwave(center.x, center.y, beamColor, 200, 8);
     spawnComicBurst(center.x, center.y, {
       emojis: ['📺', '⚡', '💜'],
-      colors: ['#a855f7', '#d8b4fe', '#fbbf24'],
+      colors: [beamColor, '#d8b4fe', '#fbbf24'],
       count: 14,
     });
     const text =
       evoLevel === 3
-        ? '📺 ¡ESPADA Y PANTALLA TITÁN!'
+        ? '🔴 ¡PANTALLA ROJA + ESPADA TITÁN!'
         : evoLevel === 2
-          ? '📺 ¡Proyectores Large TV Man!'
+          ? '🔥 ¡PROYECTOR LARGE TV MAN!'
           : '📺 ¡Rayo Hipnótico TV activado!';
     showAvatarBubble(clocks, 'es', text, 'tvman');
   }
@@ -770,7 +728,8 @@ export function triggerHeroPower(
   lastAwakePowerAt[prefix] = nowMs;
   const other: ClockPrefix = prefix === 'co' ? 'es' : 'co';
   const otherAwake = !(clocks[other].column?.classList.contains('asleep') ?? false);
-  const triggeredCombo = otherAwake && nowMs - lastAwakePowerAt[other] <= 4500 && lastAwakePowerAt[other] > 0;
+  const triggeredCombo =
+    otherAwake && nowMs - lastAwakePowerAt[other] <= 5000 && lastAwakePowerAt[other] > 0;
 
   if (triggeredCombo) {
     lastAwakePowerAt.co = 0;
@@ -786,9 +745,19 @@ export function triggerHeroPower(
 function triggerAllianceComboVisual(clocks: Record<ClockPrefix, ClockDOMElements>): void {
   playComboBeamSound();
   triggerBaseShake();
+  vibrateVictory();
 
-  showAvatarBubble(clocks, 'co', '⚡ ¡COMBO DE LA ALIANZA! +5 ⚡', 'combo');
-  showAvatarBubble(clocks, 'es', '⚡ ¡ATAQUE COMBINADO! +5 ⚡', 'combo');
+  const coCenter = getElementCenter(clocks.co.container ?? clocks.co.column);
+  const esCenter = getElementCenter(clocks.es.container ?? clocks.es.column);
+  const midX = (coCenter.x + esCenter.x) / 2;
+  const midY = (coCenter.y + esCenter.y) / 2;
+
+  spawnLaserBeam(coCenter.x, coCenter.y, midX, midY, '#ef4444', 14);
+  spawnLaserBeam(esCenter.x, esCenter.y, midX, midY, '#a855f7', 14);
+  spawnShockwave(midX, midY, '#fbbf24', 280, 10);
+
+  showAvatarBubble(clocks, 'co', '⚡ ¡COMBO TITÁN DE LA ALIANZA! +5 ⚡', 'combo');
+  showAvatarBubble(clocks, 'es', '⚡ ¡NÚCLEO COMBINADO! +5 ⚡', 'combo');
 
   if (typeof document !== 'undefined' && document.body) {
     let beam = document.getElementById('combo-beam-fx');
@@ -797,30 +766,26 @@ function triggerAllianceComboVisual(clocks: Record<ClockPrefix, ClockDOMElements
       beam.id = 'combo-beam-fx';
       beam.className = 'combo-beam-fx';
       beam.setAttribute('aria-hidden', 'true');
-      beam.innerHTML = `<div class="combo-beam-label">⚡ ¡COMBO DE LA ALIANZA! ⚡</div>`;
+      beam.innerHTML = `<div class="combo-beam-label">⚡ ¡COMBO TITÁN DE LA ALIANZA! ⚡</div>`;
       document.body.appendChild(beam);
     }
 
-    if (comboFxTimer !== null) clearTimeout(comboFxTimer);
-    beam.classList.remove('is-firing');
+    beam.classList.remove('active');
     void beam.offsetWidth;
-    beam.classList.add('is-firing');
+    beam.classList.add('active');
 
+    if (comboFxTimer !== null) clearTimeout(comboFxTimer);
     comboFxTimer = setTimeout(() => {
-      beam?.classList.remove('is-firing');
+      beam?.classList.remove('active');
       comboFxTimer = null;
     }, 1500);
   }
 
-  const coCenter = getElementCenter(clocks.co.container);
-  const esCenter = getElementCenter(clocks.es.container);
-  const midX = (coCenter.x + esCenter.x) / 2;
-  const midY = (coCenter.y + esCenter.y) / 2;
   spawnComicBurst(midX, midY, {
     emojis: ['⚡', '🔊', '📺', '💥'],
-    colors: ['#ef4444', '#a855f7', '#fde047'],
-    count: 20,
-    spread: 140,
+    colors: ['#ef4444', '#a855f7', '#fbbf24', '#38bdf8'],
+    count: 18,
+    spread: 155,
   });
-  spawnFloatingReward(midX, midY - 30, '¡COMBO! +5 ⚡');
+  spawnFloatingReward(midX, midY - 36, '+5 ⚡ COMBO TITÁN!');
 }

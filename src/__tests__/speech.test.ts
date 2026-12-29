@@ -3,8 +3,8 @@ import {
   MUTE_STORAGE_KEY,
   isMuted,
   playClockChime,
-  playEmotionSound,
   playSleepSound,
+  playSonicBlastSound,
   playToggleSound,
   setMuted,
   toggleMuted,
@@ -111,7 +111,7 @@ describe('audio mute state and speech synthesis guards', () => {
 
     expect(() => {
       playClockChime();
-      playEmotionSound('feliz');
+      playSonicBlastSound(1);
       playSleepSound();
       playToggleSound();
       stopSpeaking();

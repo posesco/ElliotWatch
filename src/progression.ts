@@ -1,6 +1,8 @@
 import type {
   AchievementId,
   AchievementMeta,
+  AllianceAllyId,
+  AllianceAllyMeta,
   AllianceProgress,
   AllianceRank,
   AllianceStatKey,
@@ -37,12 +39,18 @@ export const ACHIEVEMENTS: ReadonlyArray<AchievementMeta> = [
     id: 'skibidi-hunter',
     icon: '🚽',
     title: 'Cazador Skibidi',
-    description: 'Derrota 5 invasores Skibidi en la Base de La Alianza.',
+    description: 'Derrota 5 invasores Skibidi o Astro en la Base de La Alianza.',
+  },
+  {
+    id: 'boss-buster',
+    icon: '👑',
+    title: 'Destructor de Jefes',
+    description: 'Derrota al jefe G-Toilet 4.0 en una Invasión Skibidi.',
   },
   {
     id: 'titan-combo',
     icon: '⚡',
-    title: 'Combo de La Alianza',
+    title: 'Combo Titán',
     description: 'Activa Onda Sónica y Rayo TV seguidos para lanzar el ataque combinado.',
   },
   {
@@ -53,9 +61,9 @@ export const ACHIEVEMENTS: ReadonlyArray<AchievementMeta> = [
   },
   {
     id: 'dj-speakerman',
-    icon: '🎹',
+    icon: '🎧',
     title: 'DJ Speakerman',
-    description: 'Toca 5 pads en la Mesa Sónica de Speakerman.',
+    description: 'Toca 5 pads en el Estudio DJ de Speakerman.',
   },
   {
     id: 'base-explorer',
@@ -68,10 +76,77 @@ export const ACHIEVEMENTS: ReadonlyArray<AchievementMeta> = [
 export const ACHIEVEMENT_BY_ID: Readonly<Record<AchievementId, AchievementMeta>> = {
   'first-portal': ACHIEVEMENTS[0]!,
   'skibidi-hunter': ACHIEVEMENTS[1]!,
-  'titan-combo': ACHIEVEMENTS[2]!,
-  'clock-master': ACHIEVEMENTS[3]!,
-  'dj-speakerman': ACHIEVEMENTS[4]!,
-  'base-explorer': ACHIEVEMENTS[5]!,
+  'boss-buster': ACHIEVEMENTS[2]!,
+  'titan-combo': ACHIEVEMENTS[3]!,
+  'clock-master': ACHIEVEMENTS[4]!,
+  'dj-speakerman': ACHIEVEMENTS[5]!,
+  'base-explorer': ACHIEVEMENTS[6]!,
+};
+
+export const ALLIANCE_ALLIES: ReadonlyArray<AllianceAllyMeta> = [
+  {
+    id: 'plungerman',
+    icon: '🪠',
+    name: 'Plungerman',
+    faction: 'Cameramen',
+    quote: '¡Nunca retrocedas! ¡Por La Alianza!',
+    minEnergy: 0,
+    color: '#38bdf8',
+  },
+  {
+    id: 'dj-speakerman',
+    icon: '🎧',
+    name: 'DJ Speakerman',
+    faction: 'Speakermen',
+    quote: '¡Sube el bajo que llegan los refuerzos!',
+    minEnergy: 10,
+    color: '#ef4444',
+  },
+  {
+    id: 'speakerwoman',
+    icon: '🔊',
+    name: 'Speakerwoman',
+    faction: 'Speakermen',
+    quote: '¡Cuchillas sónicas listas para el salto!',
+    minEnergy: 20,
+    color: '#f97316',
+  },
+  {
+    id: 'tv-woman',
+    icon: '📺',
+    name: 'TV Woman',
+    faction: 'TV Men',
+    quote: '¡Teletransporte activado! :)',
+    minEnergy: 35,
+    color: '#a855f7',
+  },
+  {
+    id: 'titan-cameraman',
+    icon: '📷',
+    name: 'Titan Cameraman',
+    faction: 'Titán',
+    quote: '¡Núcleo azul cargado! ¡Martillo orbital listo!',
+    minEnergy: 55,
+    color: '#0ea5e9',
+  },
+  {
+    id: 'astro-trophy',
+    icon: '🛸',
+    name: 'Garra Astro Detainer',
+    faction: 'Trofeo Épico',
+    quote: '¡Tecnología Astro capturada para Elliot!',
+    minEnergy: 80,
+    color: '#fbbf24',
+  },
+];
+
+export const ALLIANCE_ALLY_BY_ID: Readonly<Record<AllianceAllyId, AllianceAllyMeta>> = {
+  plungerman: ALLIANCE_ALLIES[0]!,
+  'dj-speakerman': ALLIANCE_ALLIES[1]!,
+  speakerwoman: ALLIANCE_ALLIES[2]!,
+  'tv-woman': ALLIANCE_ALLIES[3]!,
+  'titan-cameraman': ALLIANCE_ALLIES[4]!,
+  'astro-trophy': ALLIANCE_ALLIES[5]!,
 };
 
 type ProgressListener = (progress: AllianceProgress) => void;
@@ -89,6 +164,7 @@ function createDefaultProgress(): AllianceProgress {
     stats: {
       portalsSent: 0,
       skibidisFlushed: 0,
+      bossesDefeated: 0,
       bestWaveScore: 0,
       clockSolved: 0,
       clockStreak: 0,
@@ -164,6 +240,7 @@ function normalizeProgress(raw: unknown): AllianceProgress {
     stats: {
       portalsSent: toNonNegativeInt(data.stats?.portalsSent, 0),
       skibidisFlushed: toNonNegativeInt(data.stats?.skibidisFlushed, 0),
+      bossesDefeated: toNonNegativeInt(data.stats?.bossesDefeated, 0),
       bestWaveScore: toNonNegativeInt(data.stats?.bestWaveScore, 0),
       clockSolved: toNonNegativeInt(data.stats?.clockSolved, 0),
       clockStreak,
@@ -189,6 +266,7 @@ function evaluateAchievements(progress: AllianceProgress): AchievementMeta[] {
 
   check('first-portal', progress.stats.portalsSent >= 1);
   check('skibidi-hunter', progress.stats.skibidisFlushed >= 5);
+  check('boss-buster', progress.stats.bossesDefeated >= 1);
   check('titan-combo', progress.stats.combosTriggered >= 1);
   check('clock-master', progress.stats.clockSolved >= 3);
   check('dj-speakerman', progress.stats.beatsPlayed >= 5);
@@ -221,6 +299,14 @@ export function getAllianceRank(energy: number): AllianceRank {
     }
   }
   return current;
+}
+
+/**
+ * Devuelve los aliados del escuadrón desbloqueados con la energía actual.
+ */
+export function getUnlockedAllies(energy: number): AllianceAllyMeta[] {
+  const safe = Math.max(0, Math.floor(energy));
+  return ALLIANCE_ALLIES.filter((ally) => safe >= ally.minEnergy);
 }
 
 /**
@@ -303,7 +389,7 @@ export function addEnergy(
 }
 
 /**
- * Guarda el récord de invasores derrotados en una oleada de 25 s.
+ * Guarda el récord de invasores derrotados en una oleada.
  */
 export function recordBestWaveScore(score: number): AllianceProgress {
   const safe = Math.max(0, Math.floor(score));

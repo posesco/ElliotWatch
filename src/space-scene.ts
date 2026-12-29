@@ -1,7 +1,8 @@
-import allianceHqUrl from './assets/images/alliance_hq_backdrop_1798024475755.jpg';
-import skibidiBattleCityUrl from './assets/images/skibidi_city_battleground_1798029277362.jpg';
-import skibidiOutpostUrl from './assets/images/skibidi_city_outpost_1798027786664.jpg';
+import allianceHqUrl from './assets/images/alliance_hq_backdrop_1798024475755.webp';
+import skibidiBattleCityUrl from './assets/images/skibidi_city_battleground_1798029277362.webp';
+import skibidiOutpostUrl from './assets/images/skibidi_city_outpost_1798027786664.webp';
 import { playRocketBoostSound } from './audio';
+import { vibrateTap } from './haptics';
 import type {
   BackdropId,
   ClockPrefix,
@@ -212,6 +213,7 @@ export function initSpaceParallax(sceneContainer: HTMLElement | null): () => voi
           src="${skibidiBattleCityUrl}"
           alt=""
           class="alliance-hq-bg"
+          decoding="async"
           referrerpolicy="no-referrer"
         />
         <div class="alliance-hq-scrim"></div>
@@ -220,10 +222,6 @@ export function initSpaceParallax(sceneContainer: HTMLElement | null): () => voi
       <!-- Reflectores aéreos barriendo el cielo urbano -->
       <div class="city-searchlight beam-left"></div>
       <div class="city-searchlight beam-right"></div>
-
-      <div class="nebula-orb nebula-orb-crimson" data-depth="0.015"></div>
-      <div class="nebula-orb nebula-orb-violet" data-depth="0.02"></div>
-      <div class="nebula-orb nebula-orb-signal" data-depth="0.01"></div>
 
       <!-- Helicóptero Speakerman patrullando la ciudad -->
       <div class="skibidi-helicopter" aria-hidden="true">
@@ -402,6 +400,11 @@ export function initSpaceParallax(sceneContainer: HTMLElement | null): () => voi
     sceneContainer.prepend(backdropLayer);
   }
 
+  const isTouchTablet =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+
   const handlePointerMove = (event: PointerEvent): void => {
     if (isReducedMotionPreferred()) {
       return;
@@ -415,7 +418,7 @@ export function initSpaceParallax(sceneContainer: HTMLElement | null): () => voi
     document.documentElement.style.setProperty('--parallax-y', normY.toFixed(3));
   };
 
-  if (typeof window !== 'undefined' && !isReducedMotionPreferred()) {
+  if (typeof window !== 'undefined' && !isReducedMotionPreferred() && !isTouchTablet) {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
   }
 
@@ -492,6 +495,7 @@ function triggerPortalPulse(
   }
 
   playRocketBoostSound();
+  vibrateTap();
 
   const deliveryDelay = isReducedMotionPreferred() ? 0 : 620;
   activeDeliveryTimer = setTimeout(() => {

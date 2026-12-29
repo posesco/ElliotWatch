@@ -1,8 +1,7 @@
 import type { ClockConfig } from './types';
 
 export const CONFIG: ClockConfig = {
-  starsCount: 150,
-  emocionesCiclo: ['feliz', 'triste', 'ira', 'miedo', 'asco', 'sorpresa'],
+  starsCount: 28,
   timezones: {
     co: 'America/Bogota',
     es: 'Europe/Madrid',

@@ -77,7 +77,7 @@ describe('space-scene — initSpaceParallax & initRocketBridge', () => {
 
     expect(scene.querySelector('.space-backdrop-layer')).not.toBeNull();
     expect(scene.querySelector('.alliance-hq-bg')).not.toBeNull();
-    expect(scene.querySelectorAll('.nebula-orb').length).toBe(3);
+    expect(scene.querySelectorAll('.nebula-orb').length).toBe(0);
     expect(scene.querySelectorAll('.city-searchlight').length).toBe(2);
     expect(scene.querySelector('.skibidi-helicopter svg')).not.toBeNull();
     expect(scene.querySelector('.alliance-cctv-cam svg')).not.toBeNull();

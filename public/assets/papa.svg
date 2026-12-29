@@ -225,45 +225,31 @@
 
             <!-- Large Curved Classic CRT Glass Screen -->
             <rect class="tv-crt-screen-base" x="146" y="94" width="222" height="154" rx="16" fill="url(#tv-crt-dark)" stroke="#07080c" stroke-width="7"/>
-            <!-- Red Screen Hypnotic Mode Layer (Activates on Ira / Angry!) -->
+            <!-- Red Screen Hypnotic Mode Layer -->
             <rect class="tv-crt-redscreen-overlay" x="146" y="94" width="222" height="154" rx="16" fill="url(#tv-crt-redscreen)" opacity="0"/>
+            <!-- Purple Hypno Overlay -->
+            <rect class="tv-crt-purplescreen-overlay" x="146" y="94" width="222" height="154" rx="16" fill="#9333ea" opacity="0"/>
+            <!-- Orange Core Burn Overlay -->
+            <rect class="tv-crt-orangescreen-overlay" x="146" y="94" width="222" height="154" rx="16" fill="#ea580c" opacity="0"/>
             <rect x="146" y="94" width="222" height="154" rx="16" fill="url(#tv-crt-scanlines)"/>
             <rect x="153" y="101" width="208" height="140" rx="11" fill="none" stroke="#a855f7" stroke-width="2.5" opacity="0.6"/>
             <!-- Subtle CRT Glass Reflection -->
             <path d="M 160 108 L 210 108 L 178 178 L 160 178 Z" fill="#ffffff" opacity="0.08"/>
 
-            <!-- ICONIC AUTHENTIC TV MAN GLOWING EMOTICON EXPRESSIONS -->
-            <g class="expresiones">
-                <!-- Eyebrows (Sharp Authentic Emoticon Style) -->
-                <path class="brow-sad" d="M 192 132 L 228 144 M 286 144 L 322 132" stroke="#e9d5ff" stroke-width="8" fill="none"/>
-                <path class="brow-angry" d="M 190 124 L 236 146 M 278 146 L 324 124" stroke="#ffffff" stroke-width="9" fill="none"/>
-                <path class="brow-surprise" d="M 192 126 Q 214 108 236 126 M 278 126 Q 300 108 322 126" stroke="#fde047" stroke-width="8" fill="none"/>
-
-                <!-- Iconic Glowing White/Violet CRT Eyes -->
-                <g class="ojos">
-                    <g class="eye-lid">
-                        <ellipse cx="216" cy="160" rx="14" ry="18" fill="#ffffff" stroke="#c084fc" stroke-width="3.5"/>
-                        <circle cx="212" cy="153" r="4.5" fill="#f3e8ff"/>
-                    </g>
-                    <g class="eye-lid">
-                        <ellipse cx="298" cy="160" rx="14" ry="18" fill="#ffffff" stroke="#c084fc" stroke-width="3.5"/>
-                        <circle cx="294" cy="153" r="4.5" fill="#f3e8ff"/>
-                    </g>
-                    <!-- Huge O_O Surprise CRT Eyes -->
-                    <circle class="eye-surprise" cx="216" cy="160" r="22" stroke="#fde047" stroke-width="7" fill="none"/>
-                    <circle class="eye-surprise" cx="298" cy="160" r="22" stroke="#fde047" stroke-width="7" fill="none"/>
-                    <!-- Iconic Sleeping CRT Emoticon (- -) -->
-                    <path class="eye-static" style="display:none;" d="M 196 162 Q 216 176 236 162" stroke="#d8b4fe" stroke-width="8" fill="none"/>
-                    <path class="eye-static" style="display:none;" d="M 278 162 Q 298 176 318 162" stroke="#d8b4fe" stroke-width="8" fill="none"/>
-                </g>
-
-                <!-- Iconic Glowing CRT Emoticon Mouths -->
-                <path class="mouth-happy" d="M 222 196 Q 257 228 292 196" stroke="#ffffff" stroke-width="9" fill="none"/>
-                <path class="mouth-sad" d="M 226 218 Q 257 192 288 218" stroke="#93c5fd" stroke-width="8" fill="none"/>
-                <path class="mouth-angry" d="M 222 206 L 239 194 L 257 206 L 275 194 L 292 206" stroke="#ffffff" stroke-width="8" fill="none"/>
-                <path class="mouth-fear" d="M 222 206 Q 239 192 257 206 Q 275 192 292 206" stroke="#e9d5ff" stroke-width="7.5" fill="none"/>
-                <path class="mouth-asco" d="M 224 214 Q 252 194 290 202" stroke="#a3e635" stroke-width="8" fill="none"/>
-                <circle class="mouth-sorpresa" cx="257" cy="206" r="17" stroke="#fde047" stroke-width="8" fill="none"/>
+            <!-- ICONIC AUTHENTIC @SKIBIDI TV MAN GLOWING CRT KAOMOJI SCREENS -->
+            <g class="tv-crt-faces" font-family="'JetBrains Mono', monospace" font-weight="800" text-anchor="middle">
+                <!-- Default Awake: :3 -->
+                <text class="crt-face crt-face-normal" x="257" y="190" font-size="68" fill="#f5f3ff" stroke="#a855f7" stroke-width="2">:3</text>
+                <!-- Red Screen: >:) -->
+                <text class="crt-face crt-face-red" x="257" y="188" font-size="62" fill="#ffffff" stroke="#7f1d1d" stroke-width="2">&gt;:)</text>
+                <!-- Purple Hypno: O_O -->
+                <text class="crt-face crt-face-purple" x="257" y="188" font-size="60" fill="#fef08a" stroke="#581c87" stroke-width="2">O_O</text>
+                <!-- Orange Core Burn: >▽< -->
+                <text class="crt-face crt-face-orange" x="257" y="188" font-size="60" fill="#ffffff" stroke="#9a3412" stroke-width="2">&gt;▽&lt;</text>
+                <!-- Happy Portal Received: ^ω^ -->
+                <text class="crt-face crt-face-happy" x="257" y="188" font-size="62" fill="#86efac" stroke="#14532d" stroke-width="2">^ω^</text>
+                <!-- Sleeping Standby CRT: -_- -->
+                <text class="crt-face crt-face-asleep" x="257" y="188" font-size="60" fill="#c4b5fd">-_-</text>
             </g>
         </g>
     </g>

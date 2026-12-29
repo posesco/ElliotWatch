@@ -274,40 +274,32 @@
             <circle cx="188" cy="244" r="9" fill="#07080c" stroke="#334155" stroke-width="2.5"/>
             <circle cx="372" cy="244" r="9" fill="#07080c" stroke="#334155" stroke-width="2.5"/>
 
-            <!-- PLAYFUL COMIC EXPRESSIONS PROJECTED RIGHT OVER THE SPEAKER FACE
-                 (Keeps the 100% real Speakerman silhouette while being super fun & kid-friendly!) -->
-            <g class="expresiones">
-                <!-- Expressive Comic Eyebrows -->
-                <path class="brow-sad" d="M 212 118 L 246 132 M 314 132 L 348 118" stroke="#f8fafc" stroke-width="8" fill="none"/>
-                <path class="brow-angry" d="M 210 116 L 252 136 M 308 136 L 350 116" stroke="#ef4444" stroke-width="9" fill="none"/>
-                <path class="brow-surprise" d="M 210 112 Q 232 92 254 112 M 306 112 Q 328 92 350 112" stroke="#fde047" stroke-width="8" fill="none"/>
-
-                <!-- Big Fun Glowing Cartoon Eyes -->
-                <g class="ojos">
-                    <g class="eye-lid">
-                        <ellipse cx="234" cy="152" rx="18" ry="22" fill="#f8fafc" stroke="#07080c" stroke-width="5"/>
-                        <ellipse cx="236" cy="154" rx="10" ry="13" fill="#ef4444"/>
-                        <circle cx="230" cy="144" r="5" fill="#ffffff"/>
-                    </g>
-                    <g class="eye-lid">
-                        <ellipse cx="326" cy="152" rx="18" ry="22" fill="#f8fafc" stroke="#07080c" stroke-width="5"/>
-                        <ellipse cx="324" cy="154" rx="10" ry="13" fill="#ef4444"/>
-                        <circle cx="320" cy="144" r="5" fill="#ffffff"/>
-                    </g>
-                    <circle class="eye-surprise" cx="234" cy="152" r="22" fill="#0b0e17" stroke="#fde047" stroke-width="6"/>
-                    <circle class="eye-surprise" cx="326" cy="152" r="22" fill="#0b0e17" stroke="#fde047" stroke-width="6"/>
-                    <!-- Closed peaceful sleeping arcs -->
-                    <path class="eye-static" style="display:none;" d="M 214 156 Q 234 172 254 156" stroke="#93c5fd" stroke-width="8" fill="none"/>
-                    <path class="eye-static" style="display:none;" d="M 306 156 Q 326 172 346 156" stroke="#93c5fd" stroke-width="8" fill="none"/>
+            <!-- AUTHENTIC @SKIBIDI SPEAKERMAN REACTIVE SONIC CORE & EQUALIZER -->
+            <g class="speakerman-sonic-face">
+                <!-- Glowing Top Audio Level Bar -->
+                <g class="speaker-eq-bars">
+                    <rect x="206" y="82" width="18" height="10" rx="3" fill="#ef4444"/>
+                    <rect x="230" y="78" width="22" height="14" rx="3" fill="#f97316"/>
+                    <rect x="258" y="74" width="44" height="18" rx="4" fill="#fbbf24"/>
+                    <rect x="308" y="78" width="22" height="14" rx="3" fill="#f97316"/>
+                    <rect x="336" y="82" width="18" height="10" rx="3" fill="#ef4444"/>
                 </g>
 
-                <!-- Super Fun Glowing Mouths over Lower Woofer -->
-                <path class="mouth-happy" d="M 244 202 Q 280 236 316 202" stroke="#4ade80" stroke-width="9" fill="none"/>
-                <path class="mouth-sad" d="M 248 224 Q 280 198 312 224" stroke="#60a5fa" stroke-width="8" fill="none"/>
-                <path class="mouth-angry" d="M 242 214 L 260 202 L 280 214 L 300 202 L 318 214" stroke="#ef4444" stroke-width="8" fill="none"/>
-                <path class="mouth-fear" d="M 244 214 Q 262 200 280 214 Q 298 200 316 214" stroke="#d8b4fe" stroke-width="7" fill="none"/>
-                <path class="mouth-asco" d="M 246 220 Q 274 200 314 210" stroke="#a3e635" stroke-width="8" fill="none"/>
-                <circle class="mouth-sorpresa" cx="280" cy="212" r="18" fill="#07080c" stroke="#fde047" stroke-width="7"/>
+                <!-- Glowing Red Sonic Core in Center of Woofer -->
+                <circle class="speaker-core-glow" cx="280" cy="176" r="16" fill="#ef4444" stroke="#07080c" stroke-width="4"/>
+                <circle cx="280" cy="176" r="6" fill="#fef08a"/>
+
+                <!-- Sonic Wave Arcs (Pulse on Tap / Power) -->
+                <g class="speaker-wave-arcs" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" opacity="0.82">
+                    <path d="M 196 144 Q 182 176 196 208"/>
+                    <path d="M 364 144 Q 378 176 364 208"/>
+                </g>
+
+                <!-- Standby Sleep Indicator (only visible when asleep) -->
+                <g class="speaker-standby-led" style="display:none;">
+                    <circle cx="280" cy="176" r="14" fill="#1e3a8a" stroke="#60a5fa" stroke-width="4"/>
+                    <path d="M 244 176 H 316" stroke="#93c5fd" stroke-width="6" stroke-linecap="round"/>
+                </g>
             </g>
         </g>
     </g>

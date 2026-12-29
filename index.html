@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Base de La Alianza: Elliot Speakerman y Papá TV Man</title>
-    <meta name="description" content="Reloj interactivo de La Alianza para conectar a Elliot (Speakerman en Colombia) y Papá (TV Man en España).">
+    <meta name="description" content="Consola interactiva de La Alianza para conectar a Elliot (Speakerman en Colombia) y Papá (TV Man en España).">
     <meta property="og:title" content="Base de La Alianza: Elliot Speakerman y Papá TV Man">
-    <meta property="og:description" content="Reloj interactivo de La Alianza para conectar a Elliot (Speakerman en Colombia) y Papá (TV Man en España).">
-    <meta name="theme-color" content="#a855f7">
+    <meta property="og:description" content="Consola interactiva de La Alianza para conectar a Elliot (Speakerman en Colombia) y Papá (TV Man en España).">
+    <meta name="theme-color" content="#0b0e17">
 
     <!-- Favicon -->
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -15,60 +15,59 @@
     <!-- Fonts: Bricolage Grotesque (Display), Plus Jakarta Sans (Body), JetBrains Mono (Tabular Clocks) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <div class="stars-container" id="stars" aria-hidden="true"></div>
-    <div class="battle-layer" id="battle-layer" aria-label="Invasores Skibidi interactivos"></div>
+    <div class="battle-layer" id="battle-layer" aria-label="Invasores Skibidi y Astro interactivos"></div>
 
     <header class="alliance-header">
         <div class="header-brand-block">
             <h1>Base de La Alianza</h1>
-            <p class="subtitle">Elliot Speakerman <span aria-hidden="true">·</span> Papá TV Man</p>
+            <p class="subtitle">Elliot Speakerman <span aria-hidden="true">⚡</span> Papá TV Man</p>
         </div>
         <div class="header-controls">
-            <button type="button" class="alliance-hud-btn hud-energy-btn" id="hud-energy-btn" aria-label="Ver rango, medallas y cuartel de La Alianza">
+            <button type="button" class="alliance-hud-btn hud-energy-btn" id="hud-energy-btn" aria-label="Ver rango, escuadrón y cuartel de La Alianza">
                 <span aria-hidden="true">⚡</span>
                 <span id="hud-energy-count">0</span>
                 <span class="hud-sep" aria-hidden="true">·</span>
                 <span id="hud-rank-label">Agente Novato</span>
             </button>
-            <button type="button" class="alliance-hud-btn hud-wave-btn" id="start-wave-btn" aria-label="Activar oleada Skibidi para defender la base">
+            <button type="button" class="alliance-hud-btn hud-wave-btn" id="start-wave-btn" aria-label="Activar invasión Skibidi y Astro para defender la base">
                 <span aria-hidden="true">🚨</span>
-                <span>Alerta Skibidi</span>
+                <span>Invasión</span>
             </button>
             <button type="button" class="alliance-hud-btn hud-game-btn" id="open-clock-game-btn" aria-label="Abrir misión para aprender la hora">
                 <span aria-hidden="true">🎯</span>
-                <span>Misión Reloj</span>
+                <span>Reloj</span>
             </button>
-            <button type="button" class="alliance-hud-btn hud-beats-btn" id="open-soundboard-btn" aria-label="Abrir mesa de sonidos de Speakerman">
-                <span aria-hidden="true">🎹</span>
-                <span>Beats</span>
+            <button type="button" class="alliance-hud-btn hud-beats-btn" id="open-soundboard-btn" aria-label="Abrir estudio DJ de Speakerman">
+                <span aria-hidden="true">🎧</span>
+                <span>DJ Beats</span>
             </button>
-            <button type="button" class="alliance-hud-btn hud-time-btn" id="toggle-time-machine-btn" aria-expanded="false" aria-controls="time-machine-dock" aria-label="Abrir simulador de tiempo y escenarios">
+            <button type="button" class="alliance-hud-btn hud-time-btn" id="toggle-time-machine-btn" aria-expanded="false" aria-controls="time-machine-dock" aria-label="Abrir radar de 24 horas y escenarios">
                 <span aria-hidden="true">⏳</span>
-                <span>Tiempo</span>
+                <span>Radar</span>
             </button>
             <button type="button" class="sound-toggle-btn" id="sound-toggle" aria-pressed="false" aria-label="Silenciar sonidos y voz">
                 <span class="sound-toggle-icon" id="sound-toggle-icon" aria-hidden="true">🔊</span>
-                <span class="sound-toggle-label" id="sound-toggle-label">Sonido activo</span>
+                <span class="sound-toggle-label" id="sound-toggle-label">Sonido</span>
             </button>
         </div>
     </header>
 
     <div class="wave-hud-slot" id="wave-hud-slot" hidden></div>
-    <section class="time-machine-dock" id="time-machine-dock" aria-label="Simulador de tiempo y escenarios de La Alianza" hidden></section>
+    <section class="time-machine-dock" id="time-machine-dock" aria-label="Radar de 24 horas y escenarios de La Alianza" hidden></section>
 
     <main class="clocks-container">
 
         <!-- Colombia - Elliot (Speakerman) -->
-        <article class="clock-column emotion-feliz evo-1" id="col-co" aria-label="Reloj de Elliot Speakerman en Colombia">
-            <div class="avatar-container emotion-feliz evo-1" role="button" tabindex="0" aria-label="Cambiar emoción de Elliot Speakerman">
+        <article class="clock-column evo-1" id="col-co" aria-label="Reloj de Elliot Speakerman en Colombia">
+            <div class="avatar-container evo-1" role="button" tabindex="0" aria-label="Activar pulso sónico de Elliot Speakerman">
                 <!-- SVG Speakerman inyectado por JS -->
             </div>
             <div class="evolution-slot" id="evolution-co"></div>
-            <div class="emotion-picker-slot" id="emotions-co"></div>
             <div class="clock-card station-speakerman" id="card-co" role="button" tabindex="0" aria-label="Escuchar la hora y actividad de Elliot en Colombia">
                 <div class="person-label" id="person-label-co">🇨🇴 Elliot · Speakerman</div>
                 <div class="location-meta">
@@ -102,12 +101,11 @@
         <div class="space-bridge" id="space-bridge" aria-label="Portal de teletransporte entre Colombia y España"></div>
 
         <!-- España - Papá (TV Man) -->
-        <article class="clock-column emotion-feliz evo-1" id="col-es" aria-label="Reloj de Papá TV Man en España">
-            <div class="avatar-container emotion-feliz evo-1" role="button" tabindex="0" aria-label="Cambiar emoción de Papá TV Man">
+        <article class="clock-column evo-1 crt-normal" id="col-es" aria-label="Reloj de Papá TV Man en España">
+            <div class="avatar-container evo-1 crt-normal" role="button" tabindex="0" aria-label="Cambiar pantalla CRT de Papá TV Man">
                 <!-- SVG TV Man inyectado por JS -->
             </div>
             <div class="evolution-slot" id="evolution-es"></div>
-            <div class="emotion-picker-slot" id="emotions-es"></div>
             <div class="clock-card station-tvman" id="card-es" role="button" tabindex="0" aria-label="Escuchar la hora y actividad de Papá en España">
                 <div class="person-label" id="person-label-es">🇪🇸 Papá · TV Man</div>
                 <div class="location-meta">
