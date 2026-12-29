@@ -8,14 +8,18 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['assets/elliot.svg', 'assets/papa.svg', 'assets/favicon.svg', 'schedule.json'],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,webp,json}'],
+      },
       manifest: {
         name: 'Base de La Alianza: Elliot y Papá',
         short_name: 'AlianzaReloj',
         description:
-          'Reloj interactivo de La Alianza para conectar a Elliot (Speakerman en Colombia) y Papá (TV Man en España).',
-        theme_color: '#a855f7',
+          'Consola interactiva de La Alianza para conectar a Elliot (Speakerman en Colombia) y Papá (TV Man en España).',
+        theme_color: '#0b0e17',
         background_color: '#0b0e17',
         display: 'standalone',
+        orientation: 'any',
         start_url: './index.html',
         icons: [
           {
