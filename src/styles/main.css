@@ -593,6 +593,8 @@ h1 {
 
 /* Simulador Temporal + 3 Escenarios de La Alianza */
 .time-machine-dock {
+  position: relative;
+  z-index: 4;
   width: 100%;
   max-width: 1060px;
   margin: 4px auto 12px;
@@ -2904,6 +2906,8 @@ body.time-travel-active .clock-card {
 }
 
 .wave-hud-slot {
+  position: relative;
+  z-index: 4;
   width: 100%;
   max-width: 960px;
   margin: 6px auto 8px;

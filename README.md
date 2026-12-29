@@ -11,9 +11,18 @@ Aplicación web progresiva (PWA) educativa e interactiva con temática **Skibidi
   - **Papá (TV Man):** `TV Man` → `Large TV Man` (4 pantallas proyectoras laterales) → `Titan TV Man` (TVs de hombro desmontables, núcleo púrpura con garras, TV de cinturón y espada de plasma).
 - **🎭 Selector de 6 Emociones y Modo Sueño:**
   - Emociones interactivas (`feliz`, `triste`, `ira` con **Modo Pantalla Roja** en TV Man, `miedo`, `asco`, `sorpresa`), parpadeo natural y reacción suave de sueño (`sleep-nuzzle`) cuando están descansando.
-- **🏙️ Escenario Urbano de Batalla Skibidi y Portal de Teletransporte (CO ↔ ES):**
-  - Fondo multicapa con parallax inspirado en la ciudad en batalla de la serie: rascacielos, reflectores aéreos, Titan Cameraman en el horizonte, helicóptero Speakerman, dron cámara, torre de parlantes, muro CRT y cameos animados de **Plungerman (Cameraman)** y **G-Man Skibidi Toilet**.
-  - **Portal Morado de TV Man con ondas de Speakerman** que calcula la diferencia horaria exacta (`+6 h` / `+7 h` según horario de verano europeo) y envía ondas interactivas de cariño al tocarlo.
+- **🏙️ Escenario Urbano de Batalla Skibidi, 3 Bases y Portal de Teletransporte (CO ↔ ES):**
+  - Selector en vivo entre los **3 escenarios de La Alianza** (`Ciudad en Batalla`, `Cuartel de La Alianza` y `Puesto de Avanzada`), con parallax y cameos clicables de **Plungerman**, **G-Man Skibidi**, **Helicóptero Speakerman** y **Dron Cámara**.
+  - **Portal Morado de TV Man con ondas de Speakerman** que muestra la diferencia horaria (`+6 h` / `+7 h`), el escáner en vivo de coincidencia despierto/dormido (`¡Alianza Activa!` / `Base en Recarga`), cambio de dirección `Elliot ↔ Papá` y 5 transmisiones temáticas con burbujas de reacción (respetando el sueño cuando el receptor duerme).
+- **⚡ Poderes Especiales y ¡Combo de La Alianza!:**
+  - Botones táctiles `🔊 Onda Sónica` (Elliot Speakerman) y `📺 Rayo TV` (Papá TV Man) adaptados a cada evolución (`Normal`, `Dark/Large`, `Titán`); activar ambos poderes despiertos en menos de 4.5 s dispara el **¡Combo de La Alianza!** con rayo combinado y sacudida cómic.
+- **🚨 ¡Alerta Skibidi! (Mini-juego de Defensa de la Base):**
+  - Invasores Skibidi SVG atrapables (`Skibidi Toilet`, `Jet Skibidi`, `Mini G-Man Dorado`) tanto en modo ambiente como en **oleadas cronometradas de 25 segundos** con récord guardado y sonido de descarga (*flush*).
+- **🎯 Misión Reloj de La Alianza (3 Niveles):**
+  - Mini-juego educativo con retos hablados en español (`Cadete`, `Agente` y `Titán`) manipulando las agujas por arrastre directo o botones táctiles, pistas por color y bonus de racha.
+- **🎹 Mesa Sónica de Speakerman y 🏆 Cuartel de Rangos/Medallas:**
+  - Soundboard de 6 pads musicales/SFX (teclas `1–6`) + **Ritmo Alianza** opcional (`118 BPM`) que hace pulsar el woofer de Elliot.
+  - Progresión persistida en `localStorage` con **Energía de La Alianza ⚡**, 4 rangos (`Agente Novato` → `Comandante Titán`) y 6 medallas desbloqueables.
 - **🔊 Audio Sintetizado (Web Audio API) y Voz en Español (Web Speech API):**
   - Efectos de sonido sintetizados estilo Speakerman y TV Man para el reloj, cada emoción, cada evolución (incluyendo acorde Titán), el modo sueño y el portal, con control global de silencio persistido en `localStorage`.
   - Al tocar la tarjeta de cualquiera de los relojes se pronuncia en español natural la hora y la actividad del personaje.

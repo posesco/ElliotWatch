@@ -30,6 +30,7 @@ import {
 } from './avatars';
 import { initClockGameModal } from './clock-game';
 import { CONFIG } from './config';
+import { initHqModal } from './hq-modal';
 import {
   getElementCenter,
   spawnAchievementBanner,
@@ -47,6 +48,7 @@ import {
 } from './progression';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
 import { initInteractiveCameos, initSkibidiBattle } from './skibidi-battle';
+import { initSoundboardModal } from './soundboard';
 import {
   PORTAL_PAYLOAD_BY_ID,
   initRocketBridge,
@@ -433,6 +435,10 @@ async function init(): Promise<void> {
   const timeMachineDock = document.getElementById('time-machine-dock');
   const clockGameModal = document.getElementById('clock-game-modal');
   const clockGameBtn = document.getElementById('open-clock-game-btn');
+  const soundboardModal = document.getElementById('soundboard-modal');
+  const soundboardBtn = document.getElementById('open-soundboard-btn');
+  const hqModal = document.getElementById('hq-modal');
+  const hudEnergyBtn = document.getElementById('hud-energy-btn');
   const clocks: Record<ClockPrefix, ClockDOMElements> = {
     co: getClockDOMElements('co'),
     es: getClockDOMElements('es'),
@@ -454,6 +460,12 @@ async function init(): Promise<void> {
   createStars(starsContainer, CONFIG.starsCount);
   initSpaceParallax(starsContainer);
   initClockGameModal(clockGameModal, clockGameBtn);
+  const soundboard = initSoundboardModal(soundboardModal, soundboardBtn);
+  document.getElementById('sound-toggle')?.addEventListener('click', () => {
+    if (isMuted()) {
+      soundboard.stopLoop();
+    }
+  });
   initInteractiveCameos(starsContainer, ({ energy }) => {
     addEnergy(energy);
   });
@@ -470,6 +482,21 @@ async function init(): Promise<void> {
   });
   const initialProgress = loadProgress();
   setSceneBackdrop(starsContainer, initialProgress.selectedBackdrop);
+  const timeMachine = initTimeMachineBar(timeMachineDock, {
+    initialBackdrop: initialProgress.selectedBackdrop,
+    onTimeChange: () => updateAllClocks(clocks, schedule),
+    onBackdropChange: (backdrop) => {
+      setSceneBackdrop(starsContainer, backdrop);
+      setSelectedBackdrop(backdrop);
+    },
+  });
+  initHqModal(hqModal, hudEnergyBtn, {
+    onSelectBackdrop: (backdrop) => {
+      setSceneBackdrop(starsContainer, backdrop);
+      setSelectedBackdrop(backdrop);
+      timeMachine.syncBackdrop(backdrop);
+    },
+  });
   initRocketBridge(bridgeContainer, {
     onPortalDelivered: ({ kind, to }) => {
       reactToPortalPayload(clocks, to, kind);
@@ -486,14 +513,6 @@ async function init(): Promise<void> {
         addEnergy(2, 'portalsSent');
         spawnFloatingReward(center.x, center.y - 44, '+2 ⚡');
       }
-    },
-  });
-  initTimeMachineBar(timeMachineDock, {
-    initialBackdrop: initialProgress.selectedBackdrop,
-    onTimeChange: () => updateAllClocks(clocks, schedule),
-    onBackdropChange: (backdrop) => {
-      setSceneBackdrop(starsContainer, backdrop);
-      setSelectedBackdrop(backdrop);
     },
   });
 
