@@ -139,4 +139,27 @@ describe('space-scene — initSpaceParallax & initRocketBridge', () => {
     expect(bridge.classList.contains('is-boosting')).toBe(false);
     expect(portal?.classList.contains('rocket-boost')).toBe(false);
   });
+
+  it('supports portal payload selection, direction flip, and delivery callback', () => {
+    vi.spyOn(audio, 'playRocketBoostSound').mockImplementation(() => {});
+    const onPortalDelivered = vi.fn();
+    const bridge = document.createElement('div');
+    bridge.id = 'space-bridge';
+    document.body.appendChild(bridge);
+
+    initRocketBridge(bridge, { onPortalDelivered });
+
+    bridge.querySelector<HTMLButtonElement>('#bridge-direction-btn')?.click();
+    expect(bridge.classList.contains('direction-es-to-co')).toBe(true);
+
+    bridge.querySelector<HTMLButtonElement>('.portal-payload-btn[data-payload="plunger"]')?.click();
+    bridge.querySelector<HTMLButtonElement>('#rocket-boost-btn')?.click();
+
+    vi.advanceTimersByTime(700);
+    expect(onPortalDelivered).toHaveBeenCalledWith({
+      kind: 'plunger',
+      from: 'es',
+      to: 'co',
+    });
+  });
 });

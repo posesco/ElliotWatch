@@ -1,6 +1,21 @@
-import { playEmotionSound, playEvolutionSound, playSleepSound } from './audio';
+import {
+  playComboBeamSound,
+  playEmotionSound,
+  playEvolutionSound,
+  playSleepSound,
+  playSonicBlastSound,
+  playTvHypnoBeamSound,
+} from './audio';
 import { CONFIG } from './config';
-import type { ClockDOMElements, ClockPrefix, Emotion, EvolutionLevel } from './types';
+import { getElementCenter, spawnComicBurst, spawnFloatingReward, triggerBaseShake } from './particles';
+import { PORTAL_PAYLOAD_BY_ID } from './space-scene';
+import type {
+  ClockDOMElements,
+  ClockPrefix,
+  Emotion,
+  EvolutionLevel,
+  PortalPayloadKind,
+} from './types';
 
 export interface EmotionMeta {
   emoji: string;
@@ -546,4 +561,266 @@ export function handleAvatarInteraction(
   reactionTimers.set(prefix, timer);
 
   return nextEmotion;
+}
+
+const bubbleTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
+const powerTimers = new Map<ClockPrefix, ReturnType<typeof setTimeout>>();
+const lastAwakePowerAt: Record<ClockPrefix, number> = { co: 0, es: 0 };
+let comboFxTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function resetPowerComboState(): void {
+  lastAwakePowerAt.co = 0;
+  lastAwakePowerAt.es = 0;
+}
+
+/**
+ * Muestra una burbuja de diálogo cómic encima del avatar indicado durante 3.2 s.
+ */
+export function showAvatarBubble(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  prefix: ClockPrefix,
+  text: string,
+  variant: 'speakerman' | 'tvman' | 'dream' | 'combo' = prefix === 'co' ? 'speakerman' : 'tvman',
+): void {
+  const { column } = clocks[prefix];
+  if (!column) return;
+
+  const prev = bubbleTimers.get(prefix);
+  if (prev !== undefined) clearTimeout(prev);
+
+  let bubble = column.querySelector<HTMLElement>('.avatar-speech-bubble');
+  if (!bubble) {
+    bubble = document.createElement('div');
+    bubble.className = 'avatar-speech-bubble';
+    bubble.setAttribute('role', 'status');
+    bubble.setAttribute('aria-live', 'polite');
+    column.prepend(bubble);
+  }
+
+  bubble.className = `avatar-speech-bubble variant-${variant}`;
+  bubble.textContent = text;
+  void bubble.offsetWidth;
+  bubble.classList.add('is-visible');
+
+  const timer = setTimeout(() => {
+    bubble?.classList.remove('is-visible');
+    bubbleTimers.delete(prefix);
+  }, 3200);
+  bubbleTimers.set(prefix, timer);
+}
+
+/**
+ * Reacción del avatar receptor cuando llega una transmisión por el Portal de La Alianza.
+ * Respeta estrictamente el sueño si el personaje está `.asleep`.
+ */
+export function reactToPortalPayload(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  recipient: ClockPrefix,
+  kind: PortalPayloadKind,
+): void {
+  const { column, container } = clocks[recipient];
+  if (!column) return;
+
+  const item = PORTAL_PAYLOAD_BY_ID[kind];
+  const isAsleep = column.classList.contains('asleep');
+
+  if (isAsleep) {
+    showAvatarBubble(clocks, recipient, item.dreamText, 'dream');
+    if (container) {
+      container.classList.remove('avatar-bounce', 'sleep-nuzzle');
+      void container.offsetWidth;
+      container.classList.add('sleep-nuzzle');
+      setTimeout(() => container.classList.remove('sleep-nuzzle'), 1800);
+    }
+    playSleepSound();
+    return;
+  }
+
+  const nextEmotion: Emotion = kind === 'titan-charge' || kind === 'plunger' ? 'sorpresa' : 'feliz';
+  setEmotion(clocks, recipient, nextEmotion);
+  showAvatarBubble(
+    clocks,
+    recipient,
+    recipient === 'es' ? item.replyToEs : item.replyToCo,
+    recipient === 'co' ? 'speakerman' : 'tvman',
+  );
+
+  if (container) {
+    container.classList.remove('sleep-nuzzle', 'avatar-bounce');
+    void container.offsetWidth;
+    container.classList.add('avatar-bounce');
+    setTimeout(() => container.classList.remove('avatar-bounce'), 650);
+  }
+  playEmotionSound(nextEmotion);
+}
+
+/**
+ * Renderiza el botón de poder especial de cada héroe (Onda Sónica / Rayo TV) dentro de `.evolution-bar`.
+ */
+export function renderHeroPowerButton(
+  evolutionSlot: HTMLElement | null,
+  prefix: ClockPrefix,
+  onActivate: () => void,
+): void {
+  if (!evolutionSlot) return;
+  const bar = evolutionSlot.querySelector<HTMLElement>('.evolution-bar') ?? evolutionSlot;
+
+  let powerBtn = bar.querySelector<HTMLButtonElement>(`#hero-power-${prefix}`);
+  if (!powerBtn) {
+    powerBtn = document.createElement('button');
+    powerBtn.type = 'button';
+    powerBtn.id = `hero-power-${prefix}`;
+    powerBtn.className = `hero-power-btn hero-power-${prefix}`;
+    powerBtn.textContent = prefix === 'co' ? '🔊 Onda Sónica' : '📺 Rayo TV';
+    powerBtn.setAttribute(
+      'aria-label',
+      prefix === 'co'
+        ? 'Activar Onda Sónica de Elliot Speakerman'
+        : 'Activar Rayo Hipnótico de Papá TV Man',
+    );
+    powerBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      onActivate();
+    });
+    bar.appendChild(powerBtn);
+  }
+}
+
+export interface HeroPowerOutcome {
+  triggeredCombo: boolean;
+  wasAsleep: boolean;
+}
+
+/**
+ * Dispara el poder especial de Elliot Speakerman o Papá TV Man.
+ * Si ambos poderes despiertos se disparan en menos de 4.5 s, activa el ¡COMBO DE LA ALIANZA!
+ */
+export function triggerHeroPower(
+  clocks: Record<ClockPrefix, ClockDOMElements>,
+  prefix: ClockPrefix,
+  onPower?: (outcome: HeroPowerOutcome) => void,
+): HeroPowerOutcome {
+  const { column, container } = clocks[prefix];
+  const isAsleep = column?.classList.contains('asleep') ?? false;
+
+  if (isAsleep) {
+    showAvatarBubble(clocks, prefix, '🛡️ Escudo silencioso · recargando...', 'dream');
+    if (container) {
+      container.classList.remove('avatar-bounce', 'sleep-nuzzle');
+      void container.offsetWidth;
+      container.classList.add('sleep-nuzzle');
+      setTimeout(() => container.classList.remove('sleep-nuzzle'), 1600);
+    }
+    playSleepSound();
+    const outcome: HeroPowerOutcome = { triggeredCombo: false, wasAsleep: true };
+    onPower?.(outcome);
+    return outcome;
+  }
+
+  const evoLevel = getCurrentEvolution(container ?? column);
+  const powerClass = prefix === 'co' ? 'power-sonic-active' : 'power-tv-active';
+
+  const prevTimer = powerTimers.get(prefix);
+  if (prevTimer !== undefined) clearTimeout(prevTimer);
+
+  if (container) {
+    container.classList.remove('power-sonic-active', 'power-tv-active', 'avatar-bounce');
+    void container.offsetWidth;
+    container.classList.add(powerClass);
+  }
+
+  const center = getElementCenter(container ?? column);
+  if (prefix === 'co') {
+    playSonicBlastSound(evoLevel);
+    spawnComicBurst(center.x, center.y, {
+      emojis: ['🔊', '💥', '⚡'],
+      colors: ['#ef4444', '#fbbf24', '#ffffff'],
+      count: 14,
+    });
+    const text =
+      evoLevel === 3
+        ? '🔊 ¡CAÑÓN SÓNICO TITÁN AL MÁXIMO!'
+        : evoLevel === 2
+          ? '🔊 ¡Onda Dark Speakerman!'
+          : '🔊 ¡BOOM! ¡Onda Sónica activada!';
+    showAvatarBubble(clocks, 'co', text, 'speakerman');
+  } else {
+    playTvHypnoBeamSound(evoLevel);
+    spawnComicBurst(center.x, center.y, {
+      emojis: ['📺', '⚡', '💜'],
+      colors: ['#a855f7', '#d8b4fe', '#fbbf24'],
+      count: 14,
+    });
+    const text =
+      evoLevel === 3
+        ? '📺 ¡ESPADA Y PANTALLA TITÁN!'
+        : evoLevel === 2
+          ? '📺 ¡Proyectores Large TV Man!'
+          : '📺 ¡Rayo Hipnótico TV activado!';
+    showAvatarBubble(clocks, 'es', text, 'tvman');
+  }
+
+  const timer = setTimeout(() => {
+    container?.classList.remove(powerClass);
+    powerTimers.delete(prefix);
+  }, 950);
+  powerTimers.set(prefix, timer);
+
+  const nowMs = Date.now();
+  lastAwakePowerAt[prefix] = nowMs;
+  const other: ClockPrefix = prefix === 'co' ? 'es' : 'co';
+  const otherAwake = !(clocks[other].column?.classList.contains('asleep') ?? false);
+  const triggeredCombo = otherAwake && nowMs - lastAwakePowerAt[other] <= 4500 && lastAwakePowerAt[other] > 0;
+
+  if (triggeredCombo) {
+    lastAwakePowerAt.co = 0;
+    lastAwakePowerAt.es = 0;
+    triggerAllianceComboVisual(clocks);
+  }
+
+  const outcome: HeroPowerOutcome = { triggeredCombo, wasAsleep: false };
+  onPower?.(outcome);
+  return outcome;
+}
+
+function triggerAllianceComboVisual(clocks: Record<ClockPrefix, ClockDOMElements>): void {
+  playComboBeamSound();
+  triggerBaseShake();
+
+  showAvatarBubble(clocks, 'co', '⚡ ¡COMBO DE LA ALIANZA! +5 ⚡', 'combo');
+  showAvatarBubble(clocks, 'es', '⚡ ¡ATAQUE COMBINADO! +5 ⚡', 'combo');
+
+  if (typeof document !== 'undefined' && document.body) {
+    let beam = document.getElementById('combo-beam-fx');
+    if (!beam) {
+      beam = document.createElement('div');
+      beam.id = 'combo-beam-fx';
+      beam.className = 'combo-beam-fx';
+      beam.setAttribute('aria-hidden', 'true');
+      beam.innerHTML = `<div class="combo-beam-label">⚡ ¡COMBO DE LA ALIANZA! ⚡</div>`;
+      document.body.appendChild(beam);
+    }
+
+    if (comboFxTimer !== null) clearTimeout(comboFxTimer);
+    beam.classList.remove('is-firing');
+    void beam.offsetWidth;
+    beam.classList.add('is-firing');
+
+    comboFxTimer = setTimeout(() => {
+      beam?.classList.remove('is-firing');
+      comboFxTimer = null;
+    }, 1500);
+  }
+
+  const coCenter = getElementCenter(clocks.co.container);
+  const esCenter = getElementCenter(clocks.es.container);
+  const midX = (coCenter.x + esCenter.x) / 2;
+  const midY = (coCenter.y + esCenter.y) / 2;
+  spawnComicBurst(midX, midY, {
+    emojis: ['⚡', '🔊', '📺', '💥'],
+    colors: ['#ef4444', '#a855f7', '#fde047'],
+    count: 20,
+    spread: 140,
+  });
+  spawnFloatingReward(midX, midY - 30, '¡COMBO! +5 ⚡');
 }

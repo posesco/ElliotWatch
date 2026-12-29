@@ -2,7 +2,96 @@ import allianceHqUrl from './assets/images/alliance_hq_backdrop_1798024475755.jp
 import skibidiBattleCityUrl from './assets/images/skibidi_city_battleground_1798029277362.jpg';
 import skibidiOutpostUrl from './assets/images/skibidi_city_outpost_1798027786664.jpg';
 import { playRocketBoostSound } from './audio';
-import type { BackdropId, ZonedTime } from './types';
+import type {
+  BackdropId,
+  ClockPrefix,
+  PortalDirection,
+  PortalPayloadKind,
+  TogetherStatus,
+  ZonedTime,
+} from './types';
+
+export interface PortalPayloadItem {
+  id: PortalPayloadKind;
+  emoji: string;
+  label: string;
+  buttonText: string;
+  toast: string;
+  replyToEs: string;
+  replyToCo: string;
+  dreamText: string;
+}
+
+export const PORTAL_PAYLOADS: ReadonlyArray<PortalPayloadItem> = [
+  {
+    id: 'hug',
+    emoji: '❤️',
+    label: 'Abrazo',
+    buttonText: 'Enviar abrazo por portal',
+    toast: '📺⚡🔊 ¡Teletransportando onda de cariño!',
+    replyToEs: '¡Onda de cariño recibida, campeón! ❤️',
+    replyToCo: '¡Abrazo teletransportado, Papá! ❤️',
+    dreamText: '💤 Soñando con tu abrazo... ❤️',
+  },
+  {
+    id: 'sonic-beat',
+    emoji: '🔊',
+    label: 'Beat Sónico',
+    buttonText: 'Enviar Beat Sónico 🔊',
+    toast: '🔊⚡ ¡Subiendo el volumen por el portal!',
+    replyToEs: '¡Qué beat tan épico, Speakerman! 🔊',
+    replyToCo: '¡Subiendo el bajo en Bogotá! 🔊',
+    dreamText: '💤 Soñando con ritmos sónicos... 🔊',
+  },
+  {
+    id: 'tv-signal',
+    emoji: '📺',
+    label: 'Señal TV',
+    buttonText: 'Enviar Señal TV 📺',
+    toast: '📺💜 ¡Transmitiendo señal secreta de La Alianza!',
+    replyToEs: '¡Señal TV recibida en Madrid! 📺',
+    replyToCo: '¡Mensaje de Papá TV Man en pantalla! 📺',
+    dreamText: '💤 Señal TV guardada en sueños... 📺',
+  },
+  {
+    id: 'plunger',
+    emoji: '🪠',
+    label: 'Saludo Plunger',
+    buttonText: 'Enviar Saludo Plunger 🪠',
+    toast: '🪠⚡ ¡Choca esos destapadores por el portal!',
+    replyToEs: '¡Por La Alianza, Elliot! 🪠',
+    replyToCo: '¡Choca esos destapadores, Papá! 🪠',
+    dreamText: '💤 Plungerman cuidando tus sueños... 🪠',
+  },
+  {
+    id: 'titan-charge',
+    emoji: '⚡',
+    label: 'Recarga Titán',
+    buttonText: 'Enviar Recarga Titán ⚡',
+    toast: '⚡🔥 ¡Enviando núcleo de energía Titán!',
+    replyToEs: '¡Núcleo Titán al 100%! ⚡',
+    replyToCo: '¡Energía Titán recargada! ⚡',
+    dreamText: '💤 Recargando núcleo Titán... ⚡',
+  },
+];
+
+export const PORTAL_PAYLOAD_BY_ID: Readonly<Record<PortalPayloadKind, PortalPayloadItem>> = {
+  hug: PORTAL_PAYLOADS[0]!,
+  'sonic-beat': PORTAL_PAYLOADS[1]!,
+  'tv-signal': PORTAL_PAYLOADS[2]!,
+  plunger: PORTAL_PAYLOADS[3]!,
+  'titan-charge': PORTAL_PAYLOADS[4]!,
+};
+
+export interface PortalDeliveryPayload {
+  kind: PortalPayloadKind;
+  from: ClockPrefix;
+  to: ClockPrefix;
+}
+
+export interface RocketBridgeOptions {
+  onPortalDelivered?: (payload: PortalDeliveryPayload) => void;
+}
 
 export interface AllianceBackdropMeta {
   id: BackdropId;
@@ -59,6 +148,9 @@ export function setSceneBackdrop(
 }
 
 let activeBoostTimer: ReturnType<typeof setTimeout> | null = null;
+let activeDeliveryTimer: ReturnType<typeof setTimeout> | null = null;
+let selectedPayloadKind: PortalPayloadKind = 'hug';
+let currentPortalDirection: PortalDirection = 'co-to-es';
 
 function isReducedMotionPreferred(): boolean {
   return (
@@ -334,13 +426,56 @@ export function initSpaceParallax(sceneContainer: HTMLElement | null): () => voi
   };
 }
 
-function triggerPortalPulse(bridgeContainer: HTMLElement): void {
+function getDirectionEndpoints(direction: PortalDirection): { from: ClockPrefix; to: ClockPrefix } {
+  return direction === 'co-to-es' ? { from: 'co', to: 'es' } : { from: 'es', to: 'co' };
+}
+
+function syncPortalDirectionUI(bridgeContainer: HTMLElement): void {
+  const dirBtn = bridgeContainer.querySelector<HTMLButtonElement>('#bridge-direction-btn');
+  const isEsToCo = currentPortalDirection === 'es-to-co';
+  bridgeContainer.classList.toggle('direction-es-to-co', isEsToCo);
+  if (dirBtn) {
+    dirBtn.textContent = isEsToCo ? '🇪🇸 Papá → Elliot 🇨🇴' : '🇨🇴 Elliot → Papá 🇪🇸';
+    dirBtn.setAttribute(
+      'aria-label',
+      isEsToCo
+        ? 'Dirección actual: de Papá a Elliot. Toca para cambiar'
+        : 'Dirección actual: de Elliot a Papá. Toca para cambiar',
+    );
+  }
+}
+
+function syncPortalPayloadUI(bridgeContainer: HTMLElement): void {
+  const buttons = bridgeContainer.querySelectorAll<HTMLButtonElement>('.portal-payload-btn');
+  for (const btn of buttons) {
+    const isSelected = btn.dataset.payload === selectedPayloadKind;
+    btn.classList.toggle('active', isSelected);
+    btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+  }
+  const boostText = bridgeContainer.querySelector<HTMLElement>('.rocket-boost-btn-text');
+  const item = PORTAL_PAYLOAD_BY_ID[selectedPayloadKind];
+  if (boostText) {
+    boostText.textContent = item.buttonText;
+  }
+}
+
+function triggerPortalPulse(
+  bridgeContainer: HTMLElement,
+  options?: RocketBridgeOptions,
+): void {
   const portal = bridgeContainer.querySelector<SVGElement | HTMLElement>('.bridge-rocket');
   const toast = bridgeContainer.querySelector<HTMLElement>('.rocket-trail-toast');
+  const cargo = bridgeContainer.querySelector<HTMLElement>('.portal-cargo-badge');
+  const item = PORTAL_PAYLOAD_BY_ID[selectedPayloadKind];
+  const { from, to } = getDirectionEndpoints(currentPortalDirection);
 
   if (activeBoostTimer !== null) {
     clearTimeout(activeBoostTimer);
     activeBoostTimer = null;
+  }
+  if (activeDeliveryTimer !== null) {
+    clearTimeout(activeDeliveryTimer);
+    activeDeliveryTimer = null;
   }
 
   bridgeContainer.classList.remove('is-boosting');
@@ -349,11 +484,20 @@ function triggerPortalPulse(bridgeContainer: HTMLElement): void {
 
   bridgeContainer.classList.add('is-boosting');
   portal?.classList.add('rocket-boost');
+  if (cargo) {
+    cargo.textContent = item.emoji;
+  }
   if (toast) {
-    toast.textContent = '📺⚡🔊 ¡Teletransportando onda de cariño!';
+    toast.textContent = item.toast;
   }
 
   playRocketBoostSound();
+
+  const deliveryDelay = isReducedMotionPreferred() ? 0 : 620;
+  activeDeliveryTimer = setTimeout(() => {
+    options?.onPortalDelivered?.({ kind: item.id, from, to });
+    activeDeliveryTimer = null;
+  }, deliveryDelay);
 
   activeBoostTimer = setTimeout(() => {
     bridgeContainer.classList.remove('is-boosting');
@@ -367,10 +511,21 @@ function triggerPortalPulse(bridgeContainer: HTMLElement): void {
 
 /**
  * Inicializa el Portal Morado de TV Man con ondas sonoras de Speakerman
- * conectando Colombia (Elliot) y España (Papá) con diferencia horaria en vivo.
+ * conectando Colombia (Elliot) y España (Papá) con transmisiones direccionales y estado de coincidencia.
  */
-export function initRocketBridge(bridgeContainer: HTMLElement | null): void {
+export function initRocketBridge(
+  bridgeContainer: HTMLElement | null,
+  options?: RocketBridgeOptions,
+): void {
   if (!bridgeContainer) return;
+
+  selectedPayloadKind = 'hug';
+  currentPortalDirection = 'co-to-es';
+
+  const payloadButtonsHtml = PORTAL_PAYLOADS.map((item) => {
+    const active = item.id === selectedPayloadKind;
+    return `<button type="button" class="portal-payload-btn${active ? ' active' : ''}" data-payload="${item.id}" aria-pressed="${active ? 'true' : 'false'}" aria-label="Elegir ${item.label}" title="${item.label}">${item.emoji}</button>`;
+  }).join('');
 
   bridgeContainer.innerHTML = `
     <div class="bridge-card alliance-portal-card">
@@ -382,7 +537,13 @@ export function initRocketBridge(bridgeContainer: HTMLElement | null): void {
         <span class="bridge-endpoint bridge-endpoint-es">🇪🇸 Madrid</span>
       </div>
 
+      <div class="together-status-box" aria-live="polite">
+        <div class="together-status-pill is-together" id="together-status-badge">⚡ ¡Alianza Activa!</div>
+        <div class="together-status-detail" id="together-status-detail">Calculando sincronía...</div>
+      </div>
+
       <div class="bridge-stage" role="presentation">
+        <span class="portal-cargo-badge" aria-hidden="true">❤️</span>
         <svg class="bridge-trajectory-svg" viewBox="0 0 240 124" aria-hidden="true">
           <defs>
             <linearGradient id="allianceSignalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -471,6 +632,14 @@ export function initRocketBridge(bridgeContainer: HTMLElement | null): void {
 
       <div class="bridge-diff-label" id="bridge-diff-label">6 horas de diferencia</div>
 
+      <button type="button" class="bridge-direction-btn" id="bridge-direction-btn">
+        🇨🇴 Elliot → Papá 🇪🇸
+      </button>
+
+      <div class="portal-payload-picker" role="group" aria-label="Elegir transmisión del portal">
+        ${payloadButtonsHtml}
+      </div>
+
       <button
         type="button"
         class="rocket-boost-btn"
@@ -486,16 +655,54 @@ export function initRocketBridge(bridgeContainer: HTMLElement | null): void {
     </div>
   `;
 
+  syncPortalDirectionUI(bridgeContainer);
+  syncPortalPayloadUI(bridgeContainer);
+
+  const dirBtn = bridgeContainer.querySelector<HTMLButtonElement>('#bridge-direction-btn');
+  const payloadButtons = bridgeContainer.querySelectorAll<HTMLButtonElement>('.portal-payload-btn');
   const boostButton = bridgeContainer.querySelector<HTMLButtonElement>('#rocket-boost-btn');
   const stage = bridgeContainer.querySelector<HTMLElement>('.bridge-stage');
 
+  dirBtn?.addEventListener('click', () => {
+    currentPortalDirection = currentPortalDirection === 'co-to-es' ? 'es-to-co' : 'co-to-es';
+    syncPortalDirectionUI(bridgeContainer);
+  });
+
+  for (const btn of payloadButtons) {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.payload as PortalPayloadKind | undefined;
+      if (id && PORTAL_PAYLOAD_BY_ID[id]) {
+        selectedPayloadKind = id;
+        syncPortalPayloadUI(bridgeContainer);
+      }
+    });
+  }
+
   boostButton?.addEventListener('click', () => {
-    triggerPortalPulse(bridgeContainer);
+    triggerPortalPulse(bridgeContainer, options);
   });
 
   stage?.addEventListener('click', () => {
-    triggerPortalPulse(bridgeContainer);
+    triggerPortalPulse(bridgeContainer, options);
   });
+}
+
+/**
+ * Actualiza el indicador de sincronía despierto/dormido dentro del portal de La Alianza.
+ */
+export function updateTogetherBadgeUI(status: TogetherStatus): void {
+  const badge = document.getElementById('together-status-badge');
+  const detail = document.getElementById('together-status-detail');
+  if (badge) {
+    if (badge.textContent !== status.badgeText) {
+      badge.textContent = status.badgeText;
+    }
+    badge.classList.toggle('is-together', status.bothAwake);
+    badge.classList.toggle('is-apart', !status.bothAwake);
+  }
+  if (detail && detail.textContent !== status.detailText) {
+    detail.textContent = status.detailText;
+  }
 }
 
 /**

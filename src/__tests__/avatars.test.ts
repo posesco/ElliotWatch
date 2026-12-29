@@ -11,11 +11,15 @@ import {
   handleAvatarInteraction,
   handleEvolutionInteraction,
   loadAvatars,
+  reactToPortalPayload,
   renderEmotionPicker,
   renderEvolutionControls,
+  renderHeroPowerButton,
+  resetPowerComboState,
   setEmotion,
   setEvolution,
   syncEmotionPickerState,
+  triggerHeroPower,
 } from '../avatars';
 import { CONFIG } from '../config';
 import type { ClockDOMElements, ClockPrefix, Emotion, EvolutionLevel } from '../types';
@@ -321,5 +325,39 @@ describe('character evolutions (Speakerman & TV Man)', () => {
 
     vi.advanceTimersByTime(900);
     expect(clocks.co.container?.classList.contains('evolution-surge')).toBe(false);
+  });
+
+  it('triggers hero powers, detects Alliance Combo within 4.5s, and respects sleep on portal/power', () => {
+    vi.spyOn(audio, 'playSonicBlastSound').mockImplementation(() => {});
+    vi.spyOn(audio, 'playTvHypnoBeamSound').mockImplementation(() => {});
+    const comboSpy = vi.spyOn(audio, 'playComboBeamSound').mockImplementation(() => {});
+    const sleepSpy = vi.spyOn(audio, 'playSleepSound').mockImplementation(() => {});
+
+    resetPowerComboState();
+    const clocks = createMockClocks();
+    clocks.co.evolutionSlot = document.createElement('div');
+    clocks.es.evolutionSlot = document.createElement('div');
+    renderHeroPowerButton(clocks.co.evolutionSlot, 'co', () => triggerHeroPower(clocks, 'co'));
+
+    const first = triggerHeroPower(clocks, 'co');
+    expect(first).toEqual({ triggeredCombo: false, wasAsleep: false });
+    expect(clocks.co.container?.classList.contains('power-sonic-active')).toBe(true);
+
+    // Firing Papá's TV beam within 4.5s triggers Alliance Combo!
+    const second = triggerHeroPower(clocks, 'es');
+    expect(second).toEqual({ triggeredCombo: true, wasAsleep: false });
+    expect(comboSpy).toHaveBeenCalledTimes(1);
+
+    // Sleeping avatar stays asleep on both portal payload and power
+    clocks.es.column?.classList.remove('awake');
+    clocks.es.column?.classList.add('asleep');
+    setEmotion(clocks, 'es', 'triste');
+    reactToPortalPayload(clocks, 'es', 'plunger');
+    expect(clocks.es.container?.classList.contains('emotion-triste')).toBe(true);
+    expect(clocks.es.column?.querySelector('.avatar-speech-bubble')?.textContent).toContain('Plungerman');
+
+    const asleepPower = triggerHeroPower(clocks, 'es');
+    expect(asleepPower).toEqual({ triggeredCombo: false, wasAsleep: true });
+    expect(sleepSpy).toHaveBeenCalled();
   });
 });

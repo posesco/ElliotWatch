@@ -19,15 +19,24 @@ import {
   handleAvatarInteraction,
   handleEvolutionInteraction,
   loadAvatars,
+  reactToPortalPayload,
   renderEmotionPicker,
   renderEvolutionControls,
+  renderHeroPowerButton,
   setEmotion,
   setEvolution,
   syncEmotionPickerState,
+  triggerHeroPower,
 } from './avatars';
 import { CONFIG } from './config';
-import { spawnAchievementBanner } from './particles';
 import {
+  getElementCenter,
+  spawnAchievementBanner,
+  spawnComicBurst,
+  spawnFloatingReward,
+} from './particles';
+import {
+  addEnergy,
   getAllianceRank,
   loadProgress,
   setSelectedBackdrop,
@@ -36,10 +45,12 @@ import {
 } from './progression';
 import { DEFAULT_SCHEDULE, getCurrentActivity, loadSchedule } from './schedule';
 import {
+  PORTAL_PAYLOAD_BY_ID,
   initRocketBridge,
   initSpaceParallax,
   setSceneBackdrop,
   updateRocketBridgeTimeDiff,
+  updateTogetherBadgeUI,
 } from './space-scene';
 import {
   formatSpokenTimeEs,
@@ -212,6 +223,15 @@ function setupInteractions(
           handleEvolutionInteraction(clocks, prefix);
         },
       );
+      renderHeroPowerButton(evolutionSlot, prefix, () => {
+        triggerHeroPower(clocks, prefix, ({ triggeredCombo, wasAsleep }) => {
+          if (wasAsleep) return;
+          addEnergy(1, 'powersUsed');
+          if (triggeredCombo) {
+            addEnergy(5, 'combosTriggered');
+          }
+        });
+      });
     }
 
     if (emotionPickerSlot) {
@@ -384,6 +404,8 @@ function updateHudEnergyUI(): void {
   if (rankEl) rankEl.textContent = rank.title;
 }
 
+let lastPortalRewardAtMs = 0;
+
 function updateAllClocks(
   clocks: Record<ClockPrefix, ClockDOMElements>,
   schedule: ScheduleConfig,
@@ -396,16 +418,7 @@ function updateAllClocks(
   updateRocketBridgeTimeDiff(coZoned, esZoned);
 
   const together = computeTogetherStatus(schedule, coZoned, esZoned);
-  const badge = document.getElementById('together-status-badge');
-  const detail = document.getElementById('together-status-detail');
-  if (badge) {
-    if (badge.textContent !== together.badgeText) badge.textContent = together.badgeText;
-    badge.classList.toggle('is-together', together.bothAwake);
-    badge.classList.toggle('is-apart', !together.bothAwake);
-  }
-  if (detail && detail.textContent !== together.detailText) {
-    detail.textContent = together.detailText;
-  }
+  updateTogetherBadgeUI(together);
 }
 
 async function init(): Promise<void> {
@@ -434,7 +447,24 @@ async function init(): Promise<void> {
   initSpaceParallax(starsContainer);
   const initialProgress = loadProgress();
   setSceneBackdrop(starsContainer, initialProgress.selectedBackdrop);
-  initRocketBridge(bridgeContainer);
+  initRocketBridge(bridgeContainer, {
+    onPortalDelivered: ({ kind, to }) => {
+      reactToPortalPayload(clocks, to, kind);
+      const targetEl = clocks[to].container ?? clocks[to].column;
+      const center = getElementCenter(targetEl);
+      const item = PORTAL_PAYLOAD_BY_ID[kind];
+      spawnComicBurst(center.x, center.y, {
+        emojis: [item.emoji, '⚡', '✨'],
+        count: 14,
+      });
+      const nowMs = Date.now();
+      if (nowMs - lastPortalRewardAtMs >= 2000) {
+        lastPortalRewardAtMs = nowMs;
+        addEnergy(2, 'portalsSent');
+        spawnFloatingReward(center.x, center.y - 44, '+2 ⚡');
+      }
+    },
+  });
   initTimeMachineBar(timeMachineDock, {
     initialBackdrop: initialProgress.selectedBackdrop,
     onTimeChange: () => updateAllClocks(clocks, schedule),
