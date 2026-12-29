@@ -84,3 +84,74 @@ export interface ClockDOMElements {
   activityIcon: HTMLElement | null;
   activityText: HTMLElement | null;
 }
+
+export type BackdropId = 'battleground' | 'hq' | 'outpost';
+
+export type PortalPayloadKind = 'hug' | 'sonic-beat' | 'tv-signal' | 'plunger' | 'titan-charge';
+
+export type PortalDirection = 'co-to-es' | 'es-to-co';
+
+export type ClockDifficulty = 'easy' | 'medium' | 'hard';
+
+export type AchievementId =
+  | 'first-portal'
+  | 'skibidi-hunter'
+  | 'titan-combo'
+  | 'clock-master'
+  | 'dj-speakerman'
+  | 'base-explorer';
+
+export type AllianceStatKey =
+  | 'portalsSent'
+  | 'skibidisFlushed'
+  | 'clockSolved'
+  | 'combosTriggered'
+  | 'powersUsed'
+  | 'beatsPlayed';
+
+export interface AllianceStats {
+  portalsSent: number;
+  skibidisFlushed: number;
+  bestWaveScore: number;
+  clockSolved: number;
+  clockStreak: number;
+  bestStreak: number;
+  combosTriggered: number;
+  powersUsed: number;
+  beatsPlayed: number;
+  basesVisited: BackdropId[];
+}
+
+export interface AllianceProgress {
+  energy: number;
+  selectedBackdrop: BackdropId;
+  achievements: AchievementId[];
+  stats: AllianceStats;
+}
+
+export interface AllianceRank {
+  id: 'rookie' | 'speakerman-elite' | 'tvman-master' | 'titan-commander';
+  icon: string;
+  title: string;
+  minEnergy: number;
+  nextThreshold: number | null;
+}
+
+export interface AchievementMeta {
+  id: AchievementId;
+  icon: string;
+  title: string;
+  description: string;
+}
+
+export interface TogetherStatus {
+  bothAwake: boolean;
+  minutesUntilChange: number;
+  badgeText: string;
+  detailText: string;
+}
+
+export interface ClockTarget {
+  hours12: number;
+  minutes: number;
+}

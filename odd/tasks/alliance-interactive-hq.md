@@ -1,0 +1,32 @@
+# Base de La Alianza — Modo Operaciones (v4 Interactivo)
+
+- Feature: `alliance-interactive-hq`; locator: `odd/tasks/alliance-interactive-hq.md`.
+- Branch: `feat/alliance-interactive-hq` (creada desde `master` actualizado `d32e0f1`).
+- Objetivo: llevar **Base de La Alianza** (Elliot Speakerman & Papá TV Man) a una experiencia 10x más divertida e interactiva para Elliot (7 años) sin perder ni romper la estética cómic, evoluciones (`evo-1/2/3`), horarios, voz ni tests existentes (55/55).
+- TDD: `off` (heredado del repositorio); verificación por unidad: `npm test && npm run typecheck && npm run lint && npm run build`.
+- Engram mirror: `pending (unknown_project: "elliotwatch" rechazado por mem_save)`.
+- RDD: `unavailable/unassessable (active runtime antigravity not supported by immutable receipt review; supported: claude-code, opencode, codex)`. No se modifica el modo ni se presume aprobación.
+- Restricciones: cero dependencias npm nuevas; UI en español neutro ("tú"); respetar `prefers-reduced-motion`, WCAG AA y el sueño de los avatares; sin push ni PR.
+
+## Specs
+
+- S1 (Progresión, medallas, FX y audio): Store persistente (`elliot-alliance-progress-v1`) con Energía de La Alianza ⚡, 4 rangos (`Agente Novato` → `Comandante Titán`), 6 medallas desbloqueables con banner cómic, motor `#effects-layer` limitado y respetuoso de `prefers-reduced-motion`, y efectos Web Audio para poderes, combo, Skibidi flush, alerta, cameos, victoria y mesa sónica.
+- S2 (Simulador temporal y 3 escenarios): Deslizador `0..1440` min (paso `15`) con accesos rápidos y `Volver al ahora`, cálculo memoizado O(1) de coincidencia despierto/dormido (`Alianza Activa` / `Base en Recarga`), y selector en vivo de las 3 imágenes de base ya presentes en `src/assets/images/`.
+- S3 (Portal direccional, poderes y Combo Titán): 5 transmisiones temáticas en el portal conservando todos los IDs/clases y el toast por defecto (`¡Teletransportando onda de cariño!`), cambio de dirección `CO ↔ ES`, botones de poder `Onda Sónica` (Speakerman) y `Rayo TV` (TV Man) con burbujas cómicas, respeto estricto al sueño y **Combo de La Alianza** al activar ambos poderes en < 4.5 s.
+- S4 (¡Alerta Skibidi! y cameos interactivos): Plungerman, G-Man, Dron Cámara y Helicóptero clicables/tecleables con cooldown de recompensa; capa `#battle-layer` con invasores Skibidi SVG atrapables (Normal, Jet, Mini G-Man) en modo ambiente y en oleada cronometrada de 25 s (`🚨 Alerta Skibidi`) con récord persistido.
+- S5 (Misión Reloj de La Alianza): Mini-juego modal de 3 niveles (`easy` Cadete, `medium` Agente, `hard` Titán) con voz en español neutro, arrastre directo de agujas + botones táctiles (`-1 h`, `+1 h`, `-5 min`, `+5 min`), pistas educativas y bonus de racha.
+- S6 (Mesa Sónica de Speakerman + Cuartel + Docs + QA): Soundboard de 6 pads + loop rítmico opcional (`118 BPM`, se detiene al cerrar/silenciar), modal Cuartel con rango, estadísticas, selector visual de 3 bases y 6 medallas, actualización de `README.md` y QA real en Chromium headless (`1440×960` y `390×844`).
+
+## Tasks
+
+- [ ] T1 — S1 — Route: direct inline — Core Alliance progression, achievements, comic FX, and audio SFX — Commit: pending
+- [ ] T2 — S2 — Route: direct inline — Time simulator, 3-base backdrop switcher, and together scanner — Commit: pending
+- [ ] T3 — S3 — Route: direct inline — Portal transmissions, Speakerman/TV Man powers, and Alliance combo — Commit: pending
+- [ ] T4 — S4 — Route: direct inline — Interactive Alliance cameos and 25s Skibidi defense wave — Commit: pending
+- [ ] T5 — S5 — Route: direct inline — 3-level Alliance analog clock training game — Commit: pending
+- [ ] T6 — S6 — Route: direct inline — Speakerman soundboard, HQ badges modal, docs, and Chromium QA — Commit: pending
+
+## Log
+
+- L1: User requested interactive upgrade on latest `master` ("Base de La Alianza: Elliot Speakerman y Papá TV Man") and authorized `git pull origin master` (`d32e0f1`).
+- L2: Baseline on `master` (`d32e0f1`) verified: `npm test` PASS (6 test files, 55/55 tests).
