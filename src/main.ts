@@ -28,6 +28,7 @@ import {
   syncEmotionPickerState,
   triggerHeroPower,
 } from './avatars';
+import { initClockGameModal } from './clock-game';
 import { CONFIG } from './config';
 import {
   getElementCenter,
@@ -430,6 +431,8 @@ async function init(): Promise<void> {
   const startWaveBtn = document.getElementById('start-wave-btn');
   const bridgeContainer = document.getElementById('space-bridge');
   const timeMachineDock = document.getElementById('time-machine-dock');
+  const clockGameModal = document.getElementById('clock-game-modal');
+  const clockGameBtn = document.getElementById('open-clock-game-btn');
   const clocks: Record<ClockPrefix, ClockDOMElements> = {
     co: getClockDOMElements('co'),
     es: getClockDOMElements('es'),
@@ -450,6 +453,7 @@ async function init(): Promise<void> {
 
   createStars(starsContainer, CONFIG.starsCount);
   initSpaceParallax(starsContainer);
+  initClockGameModal(clockGameModal, clockGameBtn);
   initInteractiveCameos(starsContainer, ({ energy }) => {
     addEnergy(energy);
   });

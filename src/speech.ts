@@ -94,6 +94,18 @@ function getDayPeriodEs(hours24: number): string {
 }
 
 /**
+ * Construye una frase de reto educativa en español neutro para Misión Reloj de La Alianza.
+ * Ejemplo: "Pon la una y media", "Pon las cuatro y cuarto", "Pon las siete y cuarenta y cinco".
+ */
+export function formatClockChallengePromptEs(hours12: number, minutes: number): string {
+  const normalized = ((Math.floor(hours12) % 12) + 12) % 12 || 12;
+  const hourWord = HOUR_WORDS[normalized] ?? 'doce';
+  const article = normalized === 1 ? 'la' : 'las';
+  const minutePhrase = formatMinutePhraseEs(minutes);
+  return `Pon ${article} ${hourWord} ${minutePhrase}`;
+}
+
+/**
  * Construye una frase en español natural y educativa para niños con la hora y actividad actual.
  * Ejemplo: "En España son las tres y cuarto de la tarde. Papá está trabajando."
  */
